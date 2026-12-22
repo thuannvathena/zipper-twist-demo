@@ -304,6 +304,7 @@ const TUNING = {
   spread:  { value: 55,  min: 20,  max: 160,  step: 2,   label: 'How wide the opened zipper flares (%)', group: 'Look' },
   depth:   { value: 5,   min: 0,   max: 14,   step: 1,   label: 'Shadow depth (px)', group: 'Look' },
   slider:  { value: '#ffffff', label: 'Slider colour', group: 'Look' },
+  pull:    { value: 170, min: 100, max: 300, step: 10, label: 'Slider and pull tab size (%)', group: 'Look' },
   shine:   { value: 40,  min: 0,   max: 100,  step: 5,   label: 'Shine (%)', group: 'Look' },
 };
 // ==== END TUNING
@@ -956,6 +957,18 @@ const SKETCH_VIEW = {
       tinted.set(key, cv);
       return cv;
     }
+    const outlinedCache = new Map();
+    function outlinedSprite(name, hex) {                         // the slider or tab with a dark outline and a lift in brightness, so it reads against any tape colour
+      const key = name + hex; if (outlinedCache.has(key)) return outlinedCache.get(key);
+      const base = tintedSprite(name, hex), r = Math.round(base.width * 0.045), cv = document.createElement('canvas');
+      cv.width = base.width + 2 * r; cv.height = base.height + 2 * r;
+      const c = cv.getContext('2d'), sil = document.createElement('canvas'); sil.width = base.width; sil.height = base.height;
+      const sc = sil.getContext('2d'); sc.drawImage(base, 0, 0); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#26307a'; sc.fillRect(0, 0, sil.width, sil.height);
+      for (let a = 0; a < 16; a += 1) c.drawImage(sil, r + Math.cos((a * Math.PI) / 8) * r, r + Math.sin((a * Math.PI) / 8) * r);
+      c.drawImage(base, r, r);
+      c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.22; c.drawImage(base, r, r); c.globalAlpha = 1;
+      const out = { cv, pad: r }; outlinedCache.set(key, out); return out;
+    }
     function sliderImage(col) {                                 // a chrome slider, pointing right
       if (sliders.has('slider')) return sliders.get('slider');
       const cv = document.createElement('canvas'); cv.width = 40 * RES; cv.height = 40 * RES;
@@ -1061,10 +1074,10 @@ const SKETCH_VIEW = {
         for (let i = 3; i >= 1 && ghost; i -= 1) {
           const gs = an ? animState(an, p, g, now - 15 * i) : { s: Math.max(0, st.s - 9 * i * (drag ? Math.min(1, Math.abs(drag.v || 0) / 400) : 0)) }, gf = frameAt(p, g, gs.s, 9);
           ctx.save(); ctx.globalAlpha = 0.16 / i; ctx.translate(gf.x, gf.y - lift); ctx.rotate(gf.a);
-          const hh = 26 * ghost.naturalHeight / ghost.naturalWidth; ctx.drawImage(tintedSprite('slider', tuning.slider), -13 * k, -hh * k / 2, 26 * k, hh * k); ctx.restore();
+          const hh = 26 * ghost.naturalHeight / ghost.naturalWidth; ctx.drawImage(tintedSprite('slider', tuning.slider), -13 * k * PS, -hh * k * PS / 2, 26 * k * PS, hh * k * PS); ctx.restore();
         }
       }
-      const pv = st.pop || 0;
+      const pv = st.pop || 0, PS = (tuning.pull || 100) / 100;
       // squash down, spring up bigger, then shrink away
       const popOut = pv <= 0 ? 1 : pv < 0.2 ? 1 : pv < 0.5 ? 1 + 0.5 * easeOut((pv - 0.2) / 0.3) : 1.5 * (1 - easeIn((pv - 0.5) / 0.5));
       const squashPop = pv <= 0 ? 0 : pv < 0.2 ? 0.22 * Math.sin((pv / 0.2) * Math.PI * 0.5) : pv < 0.35 ? 0.22 * (1 - (pv - 0.2) / 0.15) : 0, sa = pv < 0.5 ? 1 : 1 - easeIn((pv - 0.5) / 0.5);
@@ -1072,12 +1085,12 @@ const SKETCH_VIEW = {
       ctx.globalAlpha = alpha * sa;
       ctx.save(); ctx.translate(f.x, f.y - lift); ctx.rotate(f.a + sw.bank);
       ctx.shadowColor = `rgba(30,20,50,${0.26 + 0.08 * sw.l})`; ctx.shadowBlur = (4 + 3 * sw.l) * px; ctx.shadowOffsetY = (2 + 2 * sw.l) * px;
-      if (have('slider')) { ctx.scale(sx, sy); const hh = 26 * IMG.slider.naturalHeight / IMG.slider.naturalWidth; ctx.drawImage(tintedSprite('slider', tuning.slider), -13, -hh / 2, 26, hh); }
+      if (have('slider')) { ctx.scale(sx * PS, sy * PS); const hh = 26 * IMG.slider.naturalHeight / IMG.slider.naturalWidth, o = outlinedSprite('slider', tuning.slider), pd = o.pad * 26 / IMG.slider.naturalWidth; ctx.drawImage(o.cv, -13 - pd, -hh / 2 - pd, 26 + 2 * pd, hh + 2 * pd); }
       else { ctx.scale(sx, sy); ctx.drawImage(sliderImage(col), -20, -20, 40, 40); }
       ctx.restore();
-      ctx.save(); ctx.translate(f.x, f.y - lift); ctx.rotate(f.a); ctx.translate(6 * k, 0); ctx.rotate(sw.swing + sw.bank * 0.5);   // the tab hangs from the slider and trails behind it
+      ctx.save(); ctx.translate(f.x, f.y - lift); ctx.rotate(f.a); ctx.translate(6 * k * PS, 0); ctx.rotate(sw.swing + sw.bank * 0.5);   // the tab hangs from the slider and trails behind it
       ctx.shadowColor = 'rgba(30,20,50,0.18)'; ctx.shadowBlur = 3 * px; ctx.shadowOffsetY = 1.5 * px;
-      if (have('tab')) { ctx.scale(k * pop * popOut * (moving ? 1.04 : 1), k * pop * popOut); const th = 44 * IMG.tab.naturalHeight / IMG.tab.naturalWidth; ctx.drawImage(tintedSprite('tab', tuning.slider), -3, -th / 2, 44, th); }
+      if (have('tab')) { ctx.scale(k * PS * pop * popOut * (moving ? 1.04 : 1), k * PS * pop * popOut); const th = 44 * IMG.tab.naturalHeight / IMG.tab.naturalWidth, o = outlinedSprite('tab', tuning.slider), pd = o.pad * 44 / IMG.tab.naturalWidth; ctx.drawImage(o.cv, -3 - pd, -th / 2 - pd, 44 + 2 * pd, th + 2 * pd); }
       else { ctx.scale(k, k); ctx.drawImage(tabImage(), -20, -12, 60, 24); }
       ctx.restore();
       ctx.restore();                                              // the zipper's own save: without this its shake and shifts carried over to every zipper drawn after it
@@ -1459,7 +1472,7 @@ const SKETCH_VIEW = {
 
 // ---------- the shell: screens around the game ----------
 const $ = (id) => document.getElementById(id);
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const store = {
   get(k, d) { try { const v = localStorage.getItem('zt2.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('zt2.' + k, JSON.stringify(v)); } catch (e) { /* the game still works, it just forgets */ } },
@@ -1740,6 +1753,8 @@ async function ztAudit() {
   await modal('settings', 'mSettings', null, null);
   await modal('reset', 'mReset', null, '#mReset [data-action=keep-progress]');
   closeAll();
+  // R17 khóa kéo đủ lớn để nhận ra đầu có khóa
+  rec('board', 'R17 khóa kéo >= 150% cỡ gốc', (TUNING.pull ? TUNING.pull.value : 100) >= 150, `pull ${TUNING.pull ? TUNING.pull.value : 'none'}`);
   // R10 độ dày dây chuẩn
   rec('board', 'R10 tape 16, reach = tape + 1', TUNING.tape.value === 16 && TUNING.reach.value === TUNING.tape.value + 1, `tape ${TUNING.tape.value} reach ${TUNING.reach.value}`);
   return out;
