@@ -4,134 +4,188 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Zipper Twist</title>
-<meta name="claude:search" content="Zipper Twist is a casual mobile puzzle game demo. Tap a zipper to run its slider along the curve and remove it; a zipper under another one is blocked and costs a heart. Pastel candy look with a home screen, level select, win and lose popups. Similar to Zipper Jam.">
+<meta name="claude:search" content="Zipper Twist is a casual mobile puzzle game demo. Tap a zipper to run its slider along the curve and remove it; a zipper under another one is blocked and costs a heart. Pastel quilted-fabric look with puffy 3D buttons, a home screen, level select, win and lose popups. Similar to Zipper Jam.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+/* ===== BỘ CHUẨN GIAO DIỆN ZIPPER TWIST: nguồn duy nhất cho mọi con số =====
+   Đơn vị gốc 4px. Mọi khoảng cách, cỡ chữ, cỡ nút trong shell.html chỉ dùng các biến này.
+   Tài liệu: docs/10-bo-chuan-ui.md. Kiểm tra tự động: qa/ui-audit.js */
 :root{
   color-scheme:light;
-  --ink:#4a2e45; --navy:#2f3f93; --paper:#fff8f3; --paper-edge:#f3d9cc; --muted:#8a6a7e;
+  /* khoảng cách (lưới 4) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --gutter:var(--s4);                 /* lề trái phải của mọi màn */
+  /* chữ */
+  --font:"Fredoka","Arial Rounded MT Bold","Trebuchet MS",system-ui,-apple-system,sans-serif;
+  --t-cap:13px; --t-body:16px; --t-label:20px; --t-title:26px; --t-big:32px; --t-display:40px;
+  /* điều khiển */
+  --touch:48px;                       /* nhỏ nhất được phép bấm */
+  --btn-sm:48px; --btn-md:56px; --btn-lg:76px;
+  --round-sm:48px; --round-md:56px;
+  --glyph:28px; --glyph-lg:36px;      /* biểu tượng trong nút */
+  --border:3px; --extrude:5px;
+  /* bo góc */
+  --r-pill:999px; --r-frame:36px; --r-card:22px; --r-pane:28px; --r-mat:28px; --r-thumb:14px;
+  /* icon 3D */
+  --heart-w:40px; --heart-h:36px; --star-chip:28px; --star-card:22px; --star-win:64px; --star-win-mid:84px; --lock:44px;
+  /* kích thước riêng của từng thành phần */
+  --app-w:480px; --app-h-max:900px; --logo-max:420px; --hero:264px; --pane-w:360px; --pic-win:144px;
+  --switch-w:92px; --knob:36px; --knob-travel:44px;
+  /* bố cục dọc */
+  --mat-ratio:3/4; --top-h:80px; --prog-h:22px; --foot-h:40px; --mat-margin:var(--gutter);
+  /* màu */
+  --ink:#4a2e45; --navy:#2f3f93; --paper:#fff8f3; --muted:#8a6a7e; --bgbar:#26306b;
   --green-t:#9af06f; --green-b:#3dbb47; --green-e:#23802f;
   --orange-t:#ffc070; --orange-b:#f58a30; --orange-e:#a85612;
   --blue-t:#86d2ff; --blue-b:#2f8fe8; --blue-e:#1e5fa8;
   --pink-t:#ff9ec7; --pink-b:#ec5a96; --pink-e:#a8335f;
   --grey-t:#e6dde0; --grey-b:#c4b6bc; --grey-e:#8f8187;
-  --font:"Fredoka","Arial Rounded MT Bold","Trebuchet MS",system-ui,-apple-system,sans-serif;
+  /* độ nổi */
+  --e1:0 5px 0 var(--navy),0 10px 14px rgba(60,20,50,.2);
+  --e2:0 8px 0 var(--navy),0 22px 30px rgba(30,10,40,.4);
+  /* chuyển động */
+  --m-fast:120ms; --m-base:250ms; --m-slow:420ms;
+  --ease:cubic-bezier(.2,.8,.2,1); --pop:cubic-bezier(.2,1.4,.4,1);
+  /* vải chần bông */
+  --quilt:repeating-linear-gradient(45deg,rgba(190,110,120,.08) 0 2px,transparent 2px 20px),repeating-linear-gradient(-45deg,rgba(190,110,120,.08) 0 2px,transparent 2px 20px);
 }
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#26306b;color:var(--ink);font-family:var(--font);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--bgbar);color:var(--ink);font-family:var(--font);font-size:var(--t-body);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer;color:inherit}
-#app{position:relative;width:min(100vw,480px);height:100dvh;margin:0 auto;overflow:hidden;background:#f8dfd0 url(art/home_bg.jpg) center/cover no-repeat}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-.screen.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .25s ease}
+img{-webkit-user-drag:none;user-drag:none}
+#app{position:relative;width:min(100vw,var(--app-w));height:100dvh;margin:0 auto;overflow:hidden;background:#f8dfd0 url(art/home_bg.jpg) center/cover no-repeat}
+@media (min-width:600px) and (min-height:760px){#app{height:min(100dvh,var(--app-h-max));margin-top:max(0px,calc((100dvh - var(--app-h-max))/2));border-radius:var(--r-frame);box-shadow:0 20px 60px rgba(0,0,0,.45)}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity var(--m-base) ease,visibility 0s var(--m-base);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.screen.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity var(--m-base) ease}
 
-/* ---- shared pieces ---- */
+/* ---------- chữ ---------- */
 .outline{color:#fff;-webkit-text-stroke:7px var(--navy);paint-order:stroke fill;text-shadow:0 4px 0 var(--navy)}
-.btn{--t:var(--orange-t);--b:var(--orange-b);--e:var(--orange-e);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border:3px solid var(--navy);border-radius:999px;font-weight:700;font-size:21px;letter-spacing:.3px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.28);background:linear-gradient(var(--t),var(--b));box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.16),0 5px 0 var(--e),0 5px 0 3px var(--navy),0 12px 16px rgba(60,20,50,.25);transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,0,0,.16),0 1px 0 var(--e),0 1px 0 3px var(--navy),0 4px 6px rgba(60,20,50,.25)}
-.btn.green{--t:var(--green-t);--b:var(--green-b);--e:var(--green-e)}
-.btn.blue{--t:var(--blue-t);--b:var(--blue-b);--e:var(--blue-e)}
-.btn.pink{--t:var(--pink-t);--b:var(--pink-b);--e:var(--pink-e)}
-.btn.grey{--t:var(--grey-t);--b:var(--grey-b);--e:var(--grey-e)}
-.btn.round{width:56px;height:56px;min-height:0;padding:0}
-.btn.big{min-height:76px;padding:0 44px;font-size:32px}
-.btn svg{width:28px;height:28px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-.btn.big svg{width:34px;height:34px}
-.chip{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 8px;border:3px solid var(--navy);border-radius:999px;background:var(--paper);font-weight:700;font-size:20px;box-shadow:0 4px 0 var(--navy),0 8px 12px rgba(60,20,50,.2)}
-.chip svg{width:30px;height:30px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 0;flex:none}
-.title{font-size:30px;font-weight:700;margin:0}
-.star{width:100%;height:100%}
 
-/* ---- loading ---- */
-#loading{align-items:center;justify-content:center;gap:26px}
-#loading .logo{width:96%;max-width:440px;animation:float 3.2s ease-in-out infinite}
-.bar{width:68%;height:26px;border:3px solid var(--navy);border-radius:999px;background:#fff;box-shadow:inset 0 3px 4px rgba(0,0,0,.15);overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(var(--green-t),var(--green-b));box-shadow:inset 0 3px 0 rgba(255,255,255,.5);transition:width .2s}
-#tapStart{font-size:26px;animation:blink 1.1s ease-in-out infinite}
-@keyframes blink{50%{opacity:.35}}
-@keyframes float{50%{transform:translateY(-8px) rotate(-1deg)}}
+/* ---------- nút 3D: mặt kẹo do Owl vẽ (art/btn_pill, btn_round), đổi màu bằng hue-rotate; chữ và icon nằm trên ---------- */
+.btn{--pf:none;--rf:none;--h:var(--btn-md);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--s3);height:var(--h);padding:0 var(--s6) var(--s1);border:0;background:none;font-weight:700;font-size:var(--t-label);letter-spacing:.3px;line-height:1;color:#fff;text-shadow:0 2px 0 rgba(30,40,100,.55),0 0 6px rgba(30,40,100,.35);filter:drop-shadow(0 8px 6px rgba(60,20,50,.3));transition:transform var(--m-fast),filter var(--m-fast)}
+.btn::before{content:"";position:absolute;inset:0;border-style:solid;border-width:0 calc(var(--h)/2);border-image:url(art/btn_pill.png) 0 153 fill/0 calc(var(--h)/2)/0 stretch;filter:var(--pf);pointer-events:none}
+.btn>*{position:relative;z-index:1}
+.btn:active{transform:translateY(var(--s1)) scale(.985);filter:drop-shadow(0 3px 3px rgba(60,20,50,.3)) brightness(.96)}
+/* màu: gốc pill là xanh lá, gốc tròn là xanh dương; nút thường là cam */
+.btn{--pf:hue-rotate(-62deg) saturate(1.25) brightness(1.05);--rf:hue-rotate(178deg) saturate(1.2) brightness(1.08)}
+.btn.green{--pf:none;--rf:hue-rotate(-112deg) saturate(1.1)}
+.btn.blue{--pf:hue-rotate(125deg) saturate(1.05);--rf:none}
+.btn.pink{--pf:hue-rotate(238deg) saturate(1.15) brightness(1.08);--rf:hue-rotate(125deg) saturate(1.2) brightness(1.1)}
+.btn.grey{--pf:grayscale(1) brightness(1.12);--rf:grayscale(1) brightness(1.12)}
+.btn.sm{--h:var(--btn-sm);font-size:var(--t-body);padding:0 var(--s5) var(--s1)}
+.btn.lg{--h:var(--btn-lg);padding:0 var(--s6) var(--s1);font-size:var(--t-big)}
+.btn.round{width:var(--round-md);height:var(--round-md);padding:0 0 var(--s1)}
+.btn.round.sm{width:var(--round-sm);height:var(--round-sm)}
+.btn.round::before{border:0;border-image:none;background:url(art/btn_round.png) center/100% 100% no-repeat;filter:var(--rf)}
+.btn svg{width:var(--glyph);height:var(--glyph);flex:none;filter:drop-shadow(0 2px 0 rgba(30,40,100,.5))}
+.btn.lg svg{width:var(--glyph-lg);height:var(--glyph-lg)}
 
-/* ---- home ---- */
+/* ---------- chip, thẻ vải ---------- */
+.chip{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:var(--btn-sm);padding:0 var(--s4);border:var(--border) solid var(--navy);border-radius:var(--r-pill);background:var(--quilt),var(--paper);font-weight:700;font-size:var(--t-label);line-height:1;box-shadow:inset 0 3px 0 rgba(255,255,255,.8),0 4px 0 var(--navy),0 8px 12px rgba(60,20,50,.2)}
+.chip::after{content:"";position:absolute;inset:4px;border:2px dashed rgba(47,63,147,.3);border-radius:var(--r-pill);pointer-events:none}
+.chip img{width:var(--star-chip);height:auto;flex:none}
+.heart{width:var(--heart-w);height:var(--heart-h);object-fit:contain;filter:drop-shadow(0 3px 0 rgba(47,63,147,.35));transition:transform var(--m-base) var(--pop),filter var(--m-base)}
+.heart.off,.star3.off{filter:grayscale(1) brightness(1.15) opacity(.55)}
+.star3{display:block;height:auto}
+
+/* ---------- khung chung ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--gutter) 0;flex:none;height:var(--top-h)}
+.topbar>.slot{width:var(--round-md);display:flex;justify-content:center}
+.topbar>.slot.wide{width:auto;min-width:var(--round-md)}
+.title{font-size:var(--t-big);font-weight:700;margin:0;text-align:center;line-height:1}
+
+/* ---------- loading ---------- */
+#loading{align-items:center;justify-content:center;gap:var(--s5)}
+#loading .logo,#home .logo{display:block;width:calc(100% - 2*var(--gutter));max-width:var(--logo-max);height:auto;filter:drop-shadow(0 8px 10px rgba(90,40,70,.25));animation:float 3.6s ease-in-out infinite}
+.bar{position:relative;width:60%;height:var(--prog-h);border:var(--border) solid var(--navy);border-radius:var(--r-pill);background:#fff;box-shadow:inset 0 3px 4px rgba(0,0,0,.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(var(--green-t),var(--green-b));box-shadow:inset 0 3px 0 rgba(255,255,255,.5)}
+#tapStart{font-size:var(--t-big);font-weight:700;animation:blink 1.1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.4}}
+@keyframes float{50%{transform:translateY(-6px)}}
+
+/* ---------- home ---------- */
 #home{align-items:center}
 #home .topbar{width:100%}
-#home .logo{width:88%;max-width:400px;margin-top:6px;animation:float 3.6s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(90,40,70,.25))}
-#heroWrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
-#hero{width:min(64vw,270px);aspect-ratio:1;border:4px solid var(--navy);border-radius:30px;background:var(--paper);box-shadow:0 6px 0 var(--navy),0 14px 20px rgba(60,20,50,.25);transform:rotate(-3deg);padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#heroWrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:var(--s3) var(--gutter)}
+#hero{position:relative;width:min(62vw,var(--hero));aspect-ratio:1;border:var(--border) solid var(--navy);border-radius:var(--r-pane);background:var(--quilt),var(--paper);box-shadow:inset 0 4px 0 rgba(255,255,255,.8),var(--e1);transform:rotate(-2deg);padding:var(--s4) var(--s4) var(--s3);display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+#hero::after{content:"";position:absolute;inset:6px;border:2px dashed rgba(47,63,147,.3);border-radius:calc(var(--r-pane) - 6px);pointer-events:none}
 #hero svg{flex:1;min-height:0;width:100%}
-#hero b{font-size:17px}
-#homeBtns{display:flex;flex-direction:column;align-items:center;gap:18px;padding:0 0 26px}
-#homeBtns small{opacity:.65;font-size:13px}
+#hero b{font-size:var(--t-body);position:relative;z-index:1}
+#homeBtns{display:flex;flex-direction:column;align-items:center;gap:var(--s4);padding:0 var(--gutter) var(--s5);width:100%}
+#homeBtns small{font-size:var(--t-cap);opacity:.7}
 
-/* ---- level select ---- */
-#levels .grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px 16px 24px;align-content:start}
-.card{position:relative;border:3px solid var(--navy);border-radius:22px;background:var(--paper);padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 5px 0 var(--navy),0 10px 14px rgba(60,20,50,.18);text-align:center;font-weight:600}
-.card .thumb{width:100%;aspect-ratio:1;border-radius:14px;background:#fff1e8;display:grid;place-items:center;overflow:hidden}
-.card .thumb svg{width:92%;height:92%}
-.card .num{position:absolute;top:-12px;left:-8px;width:34px;height:34px;border:3px solid var(--navy);border-radius:50%;background:linear-gradient(var(--blue-t),var(--blue-b));color:#fff;font-size:17px;display:grid;place-items:center;text-shadow:0 2px 0 rgba(0,0,0,.25)}
-.card .name{font-size:14px;line-height:1.1}
-.card .stars{display:flex;gap:2px;height:20px}
-.card .stars svg{width:20px;height:20px}
+/* ---------- level select ---------- */
+#levels .grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5) var(--s4);padding:var(--s5) var(--gutter) var(--s5);align-content:start}
+.card{position:relative;border:var(--border) solid var(--navy);border-radius:var(--r-card);background:var(--quilt),var(--paper);padding:var(--s2) var(--s2) var(--s2);display:flex;flex-direction:column;align-items:center;gap:var(--s1);box-shadow:inset 0 3px 0 rgba(255,255,255,.8),var(--e1);text-align:center;font-weight:600}
+.card::after{content:"";position:absolute;inset:4px;border:2px dashed rgba(47,63,147,.25);border-radius:calc(var(--r-card) - 4px);pointer-events:none}
+.card .thumb{width:100%;aspect-ratio:1;border-radius:var(--r-thumb);background:#fff1e8;box-shadow:inset 0 3px 6px rgba(120,60,60,.18);display:grid;place-items:center;overflow:hidden}
+.card .thumb svg{width:90%;height:90%}
+.card .num{position:absolute;top:calc(-1*var(--s3));left:calc(-1*var(--s2));width:var(--s6);height:var(--s6);border:var(--border) solid var(--navy);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfc9d6 55%,#8995a6);color:var(--navy);font-size:var(--t-body);font-weight:700;display:grid;place-items:center;z-index:2;box-shadow:0 3px 0 var(--navy)}
+.card .name{font-size:var(--t-cap);line-height:1.15;min-height:calc(2*1.15*var(--t-cap));display:flex;align-items:center;position:relative;z-index:1}
+.card .stars{display:flex;gap:var(--s1);height:var(--star-card);position:relative;z-index:1}
+.card .stars img{width:var(--star-card);height:var(--star-card);object-fit:contain}
 .card.next{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
+.card .lock{display:none}
 .card.locked .thumb{filter:grayscale(1) opacity(.45)}
-.card.locked .lock{position:absolute;inset:0;display:grid;place-items:center}
-.card.locked .lock svg{width:44px;height:44px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
-.card:not(.locked) .lock{display:none}
+.card.locked .lock{position:absolute;inset:0;display:grid;place-items:center;z-index:3}
+.card.locked .lock img{width:var(--lock);height:auto;filter:drop-shadow(0 3px 0 rgba(47,63,147,.4))}
 
-/* ---- game ---- */
+/* ---------- game ---------- */
 #game{background:linear-gradient(#fdf1e8,#f7d5c7)}
-#game .topbar{align-items:flex-start;padding-bottom:0}
-#hud{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:0}
-#lvlChip{font-size:24px}
-#lvlName{font-size:14px;font-weight:600;color:var(--ink);opacity:.85;margin-top:-2px}
-#hearts{display:flex;gap:6px;height:34px}
-#hearts svg{width:38px;height:34px;transition:transform .18s}
-#hearts svg.off{transform:scale(.82)}
-#hearts svg.pop{animation:lose .55s cubic-bezier(.2,.8,.2,1)}
-@keyframes lose{0%{transform:scale(1.6) rotate(-10deg)}40%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(.82) rotate(0)}}
+#hud{display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+#hearts{display:flex;gap:var(--s2);height:var(--heart-h)}
 #hearts.hit{animation:shake .28s}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#prog{height:14px;margin:12px 22px 4px;border:3px solid var(--navy);border-radius:999px;background:#fff;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.15)}
-#prog i{display:block;height:100%;width:0;background:linear-gradient(var(--orange-t),var(--orange-b));transition:width .3s}
-#stage{position:relative;flex:1;min-height:0}
-#left{display:flex;justify-content:center;padding:6px 0 16px}
-#left .chip{font-size:17px;height:38px;padding:0 16px}
+.heart.pop{animation:lose .55s var(--ease)}
+@keyframes lose{0%{transform:scale(1.6) rotate(-10deg)}40%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(.85)}}
+#prog{position:relative;flex:none;height:var(--prog-h);margin:var(--s3) var(--gutter);border:var(--border) solid var(--navy);border-radius:var(--r-pill);background:#fff;box-shadow:inset 0 3px 4px rgba(0,0,0,.18)}
+#prog i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:var(--r-pill);background:linear-gradient(var(--orange-t),var(--orange-b));box-shadow:inset 0 3px 0 rgba(255,255,255,.5);transition:width var(--m-slow) var(--ease)}
+#prog img{position:absolute;top:50%;left:0;width:calc(var(--prog-h) + var(--s4));height:auto;transform:translate(-30%,-50%);transition:left var(--m-slow) var(--ease);filter:drop-shadow(0 2px 1px rgba(0,0,0,.35))}
+#matWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 var(--mat-margin)}
+#stage{position:relative;width:100%;max-height:100%;aspect-ratio:var(--mat-ratio);border:var(--border) solid var(--navy);border-radius:var(--r-mat);background:var(--quilt),linear-gradient(#fff6ef,#f9dccf);box-shadow:inset 0 8px 16px rgba(150,80,80,.22),inset 0 -3px 0 rgba(255,255,255,.7),0 4px 0 var(--navy),0 10px 14px rgba(60,20,50,.2);overflow:hidden}
+#hint{position:absolute;z-index:3;left:var(--s4);right:var(--s4);top:var(--s3);padding:var(--s2) var(--s4);border-radius:var(--r-card);background:rgba(255,248,243,.94);border:2px solid var(--navy);text-align:center;font-weight:600;font-size:var(--t-body);line-height:1.25;opacity:0;transform:translateY(-8px);transition:opacity var(--m-base),transform var(--m-base);pointer-events:none}
+#hint.on{opacity:1;transform:none}
+#foot{display:flex;justify-content:center;align-items:center;height:calc(var(--foot-h) + var(--s5));flex:none;padding-bottom:var(--s2)}
+#foot .chip{height:var(--foot-h);font-size:var(--t-body)}
 
-/* ---- popups ---- */
-.modal{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(48,24,60,.55);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
-.modal.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .2s}
-.modal.on .pane{animation:pop .42s cubic-bezier(.2,1.4,.4,1) both}
+/* ---------- popup ---------- */
+.modal{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:var(--s5) var(--s4);background:rgba(48,24,60,.55);backdrop-filter:blur(2px);visibility:hidden;opacity:0;pointer-events:none;transition:opacity var(--m-base),visibility 0s var(--m-base)}
+.modal.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity var(--m-base)}
+.modal.on .pane{animation:pop var(--m-slow) var(--pop) both}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.pane{position:relative;width:min(92%,380px);border:4px solid var(--navy);border-radius:30px;background:var(--paper);padding:44px 22px 24px;box-shadow:0 8px 0 var(--navy),0 20px 30px rgba(30,10,40,.4);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.ribbon{color:#fff;-webkit-text-stroke:6px var(--navy);paint-order:stroke fill;position:absolute;top:-26px;left:50%;transform:translateX(-50%);min-width:60%;padding:8px 26px;border:3px solid var(--navy);border-radius:16px;background:linear-gradient(var(--orange-t),var(--orange-b));font-size:26px;font-weight:700;white-space:nowrap;box-shadow:0 4px 0 var(--navy)}
+.pane{position:relative;width:min(100%,var(--pane-w));border:4px solid var(--navy);border-radius:var(--r-pane);background:var(--quilt),var(--paper);padding:calc(var(--s6) + var(--s5)) var(--s5) var(--s5);box-shadow:inset 0 4px 0 rgba(255,255,255,.8),var(--e2);display:flex;flex-direction:column;align-items:center;gap:var(--s4);text-align:center}
+.pane::after{content:"";position:absolute;inset:7px;border:2px dashed rgba(47,63,147,.28);border-radius:calc(var(--r-pane) - 7px);pointer-events:none}
+.pane>*{position:relative;z-index:1}
+.ribbon{position:absolute!important;top:calc(-1*var(--s5));left:50%;transform:translateX(-50%);min-width:60%;height:var(--btn-md);padding:0 var(--s5);display:flex;align-items:center;justify-content:center;border:var(--border) solid var(--navy);border-radius:var(--r-card);background:linear-gradient(var(--orange-t),var(--orange-b));font-size:var(--t-title);font-weight:700;white-space:nowrap;color:#fff;-webkit-text-stroke:6px var(--navy);paint-order:stroke fill;box-shadow:inset 0 4px 0 rgba(255,255,255,.5),0 4px 0 var(--navy)!important}
 .ribbon.green{background:linear-gradient(var(--green-t),var(--green-b))}
 .ribbon.pink{background:linear-gradient(var(--pink-t),var(--pink-b))}
-.pane .row{display:flex;gap:14px;align-items:center;justify-content:center}
-.pane .col{display:flex;flex-direction:column;gap:12px;width:100%;align-items:stretch}
-.pane .btn{font-size:20px}
-.pane p{margin:0;font-size:17px;line-height:1.3;color:var(--muted)}
-#winStars{display:flex;gap:6px;height:76px;align-items:flex-end}
-#winStars svg{width:72px;height:72px;transform:scale(0);animation:starIn .5s cubic-bezier(.2,1.6,.4,1) forwards}
-#winStars svg:nth-child(2){width:88px;height:88px;margin-bottom:6px}
-#winStars svg.empty{filter:grayscale(1) opacity(.5)}
+.col{display:flex;flex-direction:column;gap:var(--s3);width:100%;align-items:stretch}
+.col>.btn{width:100%}
+.row{display:flex;gap:var(--s4);align-items:center;justify-content:center}
+.pane p{margin:0;font-size:var(--t-body);line-height:1.35;color:var(--muted)}
+#winStars{display:flex;gap:var(--s2);align-items:flex-end;justify-content:center;height:var(--star-win-mid)}
+#winStars img{width:var(--star-win);height:auto;transform:scale(0);animation:starIn var(--m-slow) var(--pop) forwards}
+#winStars img:nth-child(2){width:var(--star-win-mid)}
 @keyframes starIn{to{transform:scale(1)}}
-#winPic{width:150px;aspect-ratio:1;border:3px solid var(--navy);border-radius:20px;background:#fff1e8;padding:6px}
+#winPic{width:var(--pic-win);aspect-ratio:1;border:var(--border) solid var(--navy);border-radius:var(--r-card);background:#fff1e8;box-shadow:inset 0 3px 6px rgba(120,60,60,.18);padding:var(--s2)}
 #winPic svg{width:100%;height:100%}
-.setrow{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;font-size:20px;font-weight:600;text-align:left}
-.setrow small{display:block;font-size:13px;color:var(--muted);font-weight:500}
-.switch{position:relative;flex:none;width:92px;height:42px;border:3px solid var(--navy);border-radius:999px;background:var(--grey-b);font-weight:700;font-size:14px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);box-shadow:inset 0 3px 4px rgba(0,0,0,.2)}
-.switch::before{content:"OFF";position:absolute;right:12px;top:50%;transform:translateY(-50%)}
-.switch i{position:absolute;top:3px;left:3px;width:30px;height:30px;border:3px solid var(--navy);border-radius:50%;background:#fff;transition:transform .18s}
+.setrow{display:flex;align-items:center;justify-content:space-between;width:100%;gap:var(--s3);font-size:var(--t-label);font-weight:600;text-align:left}
+.setrow small{display:block;font-size:var(--t-cap);color:var(--muted);font-weight:500}
+.switch{position:relative;flex:none;width:var(--switch-w);height:var(--btn-sm);border:var(--border) solid var(--navy);border-radius:var(--r-pill);background:var(--grey-b);font-weight:700;font-size:var(--t-cap);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);box-shadow:inset 0 3px 4px rgba(0,0,0,.2)}
+.switch::before{content:"OFF";position:absolute;right:var(--s3);top:50%;transform:translateY(-50%)}
+.switch i{position:absolute;top:3px;left:3px;width:var(--knob);height:var(--knob);border:var(--border) solid var(--navy);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e4dde0);transition:transform var(--m-base) var(--ease)}
 .switch[aria-checked=true]{background:var(--green-b)}
-.switch[aria-checked=true]::before{content:"ON";right:auto;left:12px}
-.switch[aria-checked=true] i{transform:translateX(50px)}
-.close{position:absolute;top:-14px;right:-10px;width:48px;height:48px}
-#panel{display:none;width:100%;max-height:44dvh;overflow:auto;text-align:left;background:#fff;border-radius:16px;padding:8px 12px;font-size:14px}
+.switch[aria-checked=true]::before{content:"ON";right:auto;left:var(--s3)}
+.switch[aria-checked=true] i{transform:translateX(var(--knob-travel))}
+.close{position:absolute!important;top:calc(-1*var(--s3));right:calc(-1*var(--s2));z-index:2}
+#panel{display:none;width:100%;max-height:44dvh;overflow:auto;text-align:left;background:#fff;border-radius:var(--s4);padding:var(--s2) var(--s3);font-size:var(--t-cap)}
 #panel.on{display:block}
 #panel input{width:100%;min-height:28px}
 #panel summary{font-weight:700;padding:6px 0;cursor:pointer}
-#panel button{min-height:36px;padding:0 14px;border:0;border-radius:12px;color:#fff;background:#f58a30;font-size:14px}
+#panel button{min-height:36px;padding:0 var(--s4);border:0;border-radius:var(--s3);color:#fff;background:var(--orange-b);font-size:var(--t-cap)}
 .confetti{position:absolute;z-index:30;top:-20px;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:fall 1.8s ease-in forwards}
 @keyframes fall{to{transform:translateY(105dvh) rotate(720deg);opacity:.9}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -148,49 +202,46 @@ button{font:inherit;cursor:pointer;color:inherit}
 
   <section class="screen" id="home" data-screen="home">
     <div class="topbar">
-      <button class="btn round blue" data-action="open-settings" aria-label="Settings"></button>
-      <div class="chip" id="homeStars"></div>
+      <div class="slot"><button class="btn blue round" data-action="open-settings" aria-label="Settings"></button></div>
+      <div class="slot wide"><div class="chip" id="homeStars"></div></div>
     </div>
     <img class="logo" src="art/logo.png" alt="Zipper Twist">
     <div id="heroWrap"><div id="hero"></div></div>
     <div id="homeBtns">
-      <button class="btn green big" data-action="play"></button>
-      <button class="btn blue" data-action="open-levels">Levels</button>
+      <button class="btn green lg" data-action="play"></button>
+      <button class="btn blue" data-action="open-levels"><span>Levels</span></button>
       <small id="ver"></small>
     </div>
   </section>
 
   <section class="screen" id="levels" data-screen="levels">
     <div class="topbar">
-      <button class="btn round blue" data-action="back-home" aria-label="Back"></button>
+      <div class="slot"><button class="btn blue round" data-action="back-home" aria-label="Back"></button></div>
       <h1 class="title outline">Levels</h1>
-      <div class="chip" id="lvStars"></div>
+      <div class="slot wide"><div class="chip" id="lvStars"></div></div>
     </div>
     <div class="grid" id="grid"></div>
   </section>
 
   <section class="screen" id="game" data-screen="game">
     <div class="topbar">
-      <button class="btn round blue" data-action="pause" aria-label="Pause"></button>
-      <div id="hud">
-        <div class="chip outline-none" id="lvlChip"></div>
-        <div id="hearts"></div>
-      </div>
-      <button class="btn round orange" data-action="restart" aria-label="Restart"></button>
+      <div class="slot"><button class="btn blue round" data-action="pause" aria-label="Pause"></button></div>
+      <div id="hud"><div class="chip" id="lvlChip"></div><div id="hearts"></div></div>
+      <div class="slot"><button class="btn round" data-action="restart" aria-label="Restart"></button></div>
     </div>
-    <div id="prog"><i id="progFill"></i></div>
-    <div id="stage"></div>
-    <div id="left"><div class="chip" id="leftChip"></div></div>
+    <div id="prog"><i id="progFill"></i><img id="progPull" src="art/zip_slider.png" alt=""></div>
+    <div id="matWrap"><div id="stage"><div id="hint"></div></div></div>
+    <div id="foot"><div class="chip" id="leftChip"></div></div>
   </section>
 
   <div class="modal" id="mPause" data-screen="pause"><div class="pane">
     <div class="ribbon">Paused</div>
     <div class="col">
-      <button class="btn green" data-action="resume">Resume</button>
-      <button class="btn orange" data-action="restart-pause">Restart</button>
-      <button class="btn blue" data-action="home-pause">Home</button>
+      <button class="btn green" data-action="resume"><span>Resume</span></button>
+      <button class="btn" data-action="restart-pause"><span>Restart</span></button>
+      <button class="btn blue" data-action="home-pause"><span>Home</span></button>
     </div>
-    <div class="setrow" style="margin-top:4px"><span>Sound</span><button class="switch" role="switch" data-action="toggle-sound-pause" aria-label="Sound"><i></i></button></div>
+    <div class="setrow"><span>Sound</span><button class="switch" role="switch" data-action="toggle-sound-pause" aria-label="Sound"><i></i></button></div>
   </div></div>
 
   <div class="modal" id="mWin" data-screen="win"><div class="pane">
@@ -199,9 +250,9 @@ button{font:inherit;cursor:pointer;color:inherit}
     <div id="winPic"></div>
     <p id="winSub"></p>
     <div class="col">
-      <button class="btn green" data-action="next" id="winNext">Next level</button>
+      <button class="btn green" data-action="next" id="winNext"><span>Next level</span></button>
       <div class="row">
-        <button class="btn orange round" data-action="replay" aria-label="Replay"></button>
+        <button class="btn round" data-action="replay" aria-label="Replay"></button>
         <button class="btn blue round" data-action="home-win" aria-label="Home"></button>
       </div>
     </div>
@@ -209,34 +260,34 @@ button{font:inherit;cursor:pointer;color:inherit}
 
   <div class="modal" id="mLose" data-screen="lose"><div class="pane">
     <div class="ribbon pink">Out of hearts</div>
-    <div id="loseHearts" style="display:flex;gap:8px"></div>
-    <p id="loseSub">Tapped a blocked zipper too many times. Free the top ones first.</p>
+    <div id="loseHearts" class="row"></div>
+    <p id="loseSub"></p>
     <div class="col">
-      <button class="btn green" data-action="retry">Try again</button>
-      <button class="btn blue" data-action="home-lose">Home</button>
+      <button class="btn green" data-action="retry"><span>Try again</span></button>
+      <button class="btn blue" data-action="home-lose"><span>Home</span></button>
     </div>
   </div></div>
 
   <div class="modal" id="mSettings" data-screen="settings"><div class="pane">
     <div class="ribbon">Settings</div>
-    <button class="btn round pink close" data-action="close-settings" aria-label="Close"></button>
+    <button class="btn round sm pink close" data-action="close-settings" aria-label="Close"></button>
     <div class="setrow"><span>Sound</span><button class="switch" role="switch" data-action="toggle-sound" aria-label="Sound"><i></i></button></div>
     <div class="setrow"><span>Vibration<small>When you tap a blocked zipper</small></span><button class="switch" role="switch" data-action="toggle-vibe" aria-label="Vibration"><i></i></button></div>
     <div class="setrow"><span>Open all levels<small>For testing</small></span><button class="switch" role="switch" data-action="toggle-unlock" aria-label="Open all levels"><i></i></button></div>
     <div class="col">
-      <button class="btn orange" data-action="open-tuning" style="min-height:48px;font-size:17px">Developer tuning</button>
+      <button class="btn sm" data-action="open-tuning"><span>Developer tuning</span></button>
       <div id="panel"></div>
-      <button class="btn grey" data-action="open-reset" style="min-height:48px;font-size:17px">Reset progress</button>
+      <button class="btn sm grey" data-action="open-reset"><span>Reset progress</span></button>
     </div>
-    <small style="opacity:.6" id="ver2"></small>
+    <small id="ver2" style="opacity:.7;font-size:var(--t-cap)"></small>
   </div></div>
 
   <div class="modal" id="mReset" data-screen="reset"><div class="pane">
     <div class="ribbon pink">Reset progress?</div>
     <p id="resetSub"></p>
     <div class="col">
-      <button class="btn green" data-action="keep-progress">Keep my progress</button>
-      <button class="btn grey" data-action="confirm-reset" style="min-height:48px;font-size:17px">Erase everything</button>
+      <button class="btn green" data-action="keep-progress"><span>Keep my progress</span></button>
+      <button class="btn sm grey" data-action="confirm-reset"><span>Erase everything</span></button>
     </div>
   </div></div>
 
@@ -245,11 +296,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 // ==== TUNING
 const TUNING = {
   hearts:  { value: 3,   min: 1,   max: 5,    step: 1,   label: 'Hearts (mistakes allowed)', group: 'Rules' },
-  reach:   { value: 13,  min: 8,   max: 34,   step: 1,   label: 'How close two zippers must be to count as overlapping (px)', group: 'Rules' },
+  reach:   { value: 17,  min: 8,   max: 34,   step: 1,   label: 'How close two zippers must be to count as overlapping (px)', group: 'Rules' },
   mode:    { value: 0,   min: 0,   max: 1,    step: 1,   label: 'Pull mode: 0 = tap, 1 = drag by hand', group: 'Feel' },
   speed:   { value: 520, min: 250, max: 1600, step: 20,  label: 'Slider speed (px/s)', group: 'Feel' },
   fadeMs:  { value: 380, min: 150, max: 1200, step: 10,  label: 'Drawing-in after unzipping (ms, longer zippers take longer)', group: 'Feel' },
-  tape:    { value: 12,  min: 14,  max: 34,   step: 1,   label: 'Zipper thickness (px)', group: 'Look' },
+  tape:    { value: 16,  min: 14,  max: 34,   step: 1,   label: 'Zipper thickness (px)', group: 'Look' },
   spread:  { value: 55,  min: 20,  max: 160,  step: 2,   label: 'How wide the opened zipper flares (%)', group: 'Look' },
   depth:   { value: 5,   min: 0,   max: 14,   step: 1,   label: 'Shadow depth (px)', group: 'Look' },
   slider:  { value: '#ffffff', label: 'Slider colour', group: 'Look' },
@@ -310,7 +361,7 @@ const LEVELS = [
     'dark_blue:11:0.0.1.0:-29.8 300.3,-15.9 304.7,-1.5 306.9,13 306.5,27.4 303.9'] },
   { name: "Snail", p: [
     'cyan:6:0.0.1.0:-263 -149.6,-248.2 -142.5,-236 -131.5,-226.1 -118.3,-218.3 -103.9,-212.3 -88.6,-209.9 -72.4',
-    'magenta:11:0.0.1.0:-310 -97.7,-293.3 -98.9,-276.7 -95.3,-261.6 -87.6,-248.2 -77.2,-237.6 -63.9',
+    'magenta:12:0.0.1.0:-310 -97.7,-293.3 -98.9,-276.7 -95.3,-261.6 -87.6,-248.2 -77.2,-237.6 -63.9',
     'olive_green:1:0.0.1.0:96.5 -24.1,112 -23.4,123.2 -33.8,123.9 -49.4,115.3 -62.4,101 -68.8,85.3 -68,71.1 -61.3,60.7 -49.5,54.9 -34.8,54.1 -19.1,57.9 -3.8,66.5 9.4,78.6 19.5,93 26,108.6 28.7,124.3 27.8,139.4 23.1,153.2 15.3,164.7 4.5,173.2 -8.8,179 -23.5,182 -38.9,181.8 -54.8,178.4 -70.2,172.4 -84.8',
     'orange:4:0.0.1.0:21.7 84.4,14 70.7,4.4 58.1,-3.6 44.5,-9.7 29.9,-13.6 14.6,-15.6 -1.1,-15.5 -17,-13.8 -32.7,-10.3 -48.1,-4.6 -62.9,2.8 -76.9,12.1 -89.7,22.9 -101.3,35.2 -111.2,48.6 -119.6,63.2 -125.6,78.7 -129.1,94.5 -130.3,110.2 -128.9,125.6 -125.1,139.8 -118.3,152.9 -109.3,163.9 -98,172.5 -84.7,178.5 -70',
     'red:14:0.0.1.0:-118.2 -14.5,-106.7 -25,-98.6 -38.4,-94 -53.5,-89.8 -68.6,-84.4 -83.4,-78.1 -97.8,-71 -111.9,-62.9 -125.3,-53.7 -138.1,-43.6 -150.2,-32.7 -161.4,-20.9 -171.9,-8.3 -181.4,5 -189.8,19 -196.8,33.4 -203.1,48.5 -207.5,63.9 -211,79.4 -213.4,95.1 -214.6,110.8 -213.7,126.4 -211.7,141.8 -208.6,156.9 -204,171.5 -198.3',
@@ -322,28 +373,28 @@ const LEVELS = [
     'lavender:3:0.0.1.0:149.9 199.6,134.1 201.5,118.3 203.9,102.5 206.6,86.8 209.2,71 211.7,55.1 213.5,39.2 214.7,23.2 214.7,7.2 214.6,-8.7 213,-24.5 210.4,-40.1 207.2,-55.7 203.5,-71.3 200.1,-87.1 197.7,-103 196.1,-118.9 194.8,-134.7 192.5,-150 188,-164.7 181.7,-178.2 173.2',
     'brown:7:0.0.1.0:134.1 201.5,149.9 199.6,165.9 199,181.8 199,197.8 199.8,213.7 201.2,229.6 202.3,245.6 202.6,261.5 202.4,277.4 200.7,293 197.1,306.5 189.1,305.8 174.3,292.7 165.3,278 159.1,263.2 153.1,248.9 146,235.5 137.3,222.1 128.7,208.4 120.4,194 113.4,179.2 107.6',
     'dark_blue:8:0.0.1.0:19.7 86.5,35.5 90,49.8 98.2,64.9 105.1,80.7 109.8,96.8 113.4,113.3 114.7,129.8 114.8,146.3 113.3,162.4 109.6,178.7 107.5,194 113.5',
-    'cyan:12:0.0.1.0:-122 -16.8,-116.2 -2.1,-111 12.9,-103.6 27,-93.9 39.6,-82.9 51.1,-70.5 61.1,-56.7 69,-42.4 76,-27.4 81.2,-12 85.1,3.8 86.8,19.7 86.5,35.1 89.7',
-    'magenta:13:0.0.1.0:-116.2 -2,-122 -16.7,-129.1 -31,-137.3 -44.6,-147.9 -56.4,-160.6 -65.9,-175.4 -71.8,-191.1 -73.8,-206.9 -72.7,-222.3 -68.6',
-    'olive_green:0:0.0.1.0:-185.8 -37.4,-172.3 -30.8,-168.6 -16.4,-177.1 -4.2,-192 -3.1,-202.6 -13.5,-201.2 -28.3,-189.2 -37.1,-174.7 -33.3'] },
+    'cyan:11:0.0.1.0:-122 -16.8,-116.2 -2.1,-111 12.9,-103.6 27,-93.9 39.6,-82.9 51.1,-70.5 61.1,-56.7 69,-42.4 76,-27.4 81.2,-12 85.1,3.8 86.8,19.7 86.5,35.1 89.7',
+    'olive_green:13:0.0.1.0:-116.2 -2,-122 -16.7,-129.1 -31,-137.3 -44.6,-147.9 -56.4,-160.6 -65.9,-175.4 -71.8,-191.1 -73.8,-206.9 -72.7,-222.3 -68.6',
+    'magenta:0:0.0.1.0:-185.8 -37.4,-172.3 -30.8,-168.6 -16.4,-177.1 -4.2,-192 -3.1,-202.6 -13.5,-201.2 -28.3,-189.2 -37.1,-174.7 -33.3'] },
   { name: "Whale", p: [
-    'cyan:8:0.0.1.0:-116.8 -145.8,-127.7 -157.8,-141 -167.2,-155.7 -174.2,-160.1 -188.5,-146.2 -195.2,-131.2 -189.6,-120.8 -177.2,-115.4 -161.8,-116.8 -145.8',
+    'cyan:7:0.0.1.0:-116.8 -145.8,-127.7 -157.8,-141 -167.2,-155.7 -174.2,-160.1 -188.5,-146.2 -195.2,-131.2 -189.6,-120.8 -177.2,-115.4 -161.8,-116.8 -145.8',
     'magenta:0:0.0.1.0:-93.1 -144.6,-79.6 -152.2,-65.3 -157.8,-50 -159.8,-38.6 -168.7,-45.5 -181.3,-60.6 -183,-74.5 -176.7,-85.7 -166,-93 -152.5,-96.6 -137.5',
     'olive_green:16:0.0.1.0:-127.4 -96,-112.1 -92.1,-97 -87,-82.5 -80.7,-68.4 -73.4,-55 -64.9,-42.2 -55.6,-29.6 -45.9,-17.2 -36,-4.9 -26,7.9 -16.6,21 -7.8,34.9 -0.1,49 7.3,63.5 13.7,78.7 17.9,94.1 21.7,109.9 23.6,125.7 23.1,141.3 20.2,156.2 14.9,169.1 5.7,178.3 -7.2',
     'orange:15:0.0.1.0:169 5.8,178.6 -7.5,188.4 -20.7,192.7 -36,182.5 -48.3,169.5 -58.3,158.8 -70.8,152.3 -85.8,150.2 -102,153.2 -118.1,166 -120.9,178.8 -110.7,194.3 -105.2,208.9 -97.9,219.5 -85.5,230.1 -75.9,244.1 -84.4,260 -88.2',
-    'red:11:0.0.1.0:244.5 -84.6,260.5 -88.3,276.9 -89,293 -92.1,308 -92.4,307.8 -76.5,301.2 -61.4,291.4 -48.3,278.6 -38.1,263.5 -31.6,247.5 -27.6,232.4 -21.9,224.8 -7.5,219.6 8.2,213.6 23.5,206.8 38.5,198 52.4,184.7 61.8',
+    'red:10:0.0.1.0:244.5 -84.6,260.5 -88.3,276.9 -89,293 -92.1,308 -92.4,307.8 -76.5,301.2 -61.4,291.4 -48.3,278.6 -38.1,263.5 -31.6,247.5 -27.6,232.4 -21.9,224.8 -7.5,219.6 8.2,213.6 23.5,206.8 38.5,198 52.4,184.7 61.8',
     'purple:4:0.0.1.0:-23.1 78.2,-8.2 84.3,5.7 92.4,18.4 102.3,34 105.7,50.1 106.8,66.2 107,82.2 105.7,98.1 103.2,113.8 99.4,129.1 94.2,143.7 87.6,157.9 79.9,171.2 70.8,184.6 61.8,197.7 52.7',
     'sky_blue:17:0.0.1.0:170.1 -2.4,154.4 -1,138.5 -0.2,122.9 -3,107.8 -8.1,93.5 -15,79.9 -23.2,66.6 -31.9,53.7 -41.2,40.7 -50.4,27.8 -59.8,14.5 -68.4,1 -76.9,-12.6 -85.1,-26.8 -92.3,-41.3 -99,-56 -104.9,-71.1 -109.9,-86.3 -114.7,-101.8 -118.3',
     'green:3:0.0.1.0:-86.2 -114.7,-102.1 -118.3,-118.2 -121,-134.4 -123.5,-150.6 -124.5,-167 -124.2,-183.1 -122,-199.2 -119.1,-214.7 -114.1,-229.7 -107.7,-243.6 -99.1,-256.3 -88.9,-267.7 -77.1,-277.6 -64.2,-285.7 -50.1,-292.2 -35.1,-298.4 -20,-307.4 -6.4,-306.5 9.4,-295.1 20.7',
-    'pink:9:0.0.1.0:-139.3 36.7,-153.5 44.5,-169.3 47.8,-185.6 48.6,-201.8 48.1,-217.8 45.8,-233.7 42.3,-249.4 38,-264.9 33.4,-280 27.5,-294.9 20.8,-306.4 9.7',
+    'pink:12:0.0.1.0:-139.3 36.7,-153.5 44.5,-169.3 47.8,-185.6 48.6,-201.8 48.1,-217.8 45.8,-233.7 42.3,-249.4 38,-264.9 33.4,-280 27.5,-294.9 20.8,-306.4 9.7',
     'light_orange:2:0.0.1.0:-298.1 21.3,-296.4 37.3,-290.2 52.3,-282.4 66.4,-273.1 79.7,-262.6 92,-251.1 103.4,-238.6 113.7,-225.4 123,-211.6 131.5,-197.3 139.1,-182.6 145.9,-167.5 151.8,-152.3 157.1,-136.7 161.5,-120.9 165.3,-104.9 167.7,-88.9 170.1,-72.8 171.1,-56.6 171.9,-40.4 171.9,-24.2 172.1',
     'lavender:1:0.0.1.0:25.5 106.7,30.4 121.8,36.8 136.3,42.3 151.3,49.9 165.3,55.4 180.1,50 193.9,34.2 195.5,18.6 192.8,3.8 186.9,-10.4 179.7,-24.3 172.1,-40.2 171.9',
     'brown:5:0.0.1.0:-49.2 147,-55.3 131.5,-62.6 116.5,-68.4 100.8,-78.1 88,-93.9 82.6,-108.9 75.3,-123.3 66.7,-136.9 57.1,-146.4 43.9',
-    'dark_blue:7:0.0.1.0:-248.4 55.7,-238.5 68.3,-227.5 80,-215.6 90.7,-202.7 100.2,-189.2 108.8,-175.2 116.5,-160.6 123.2,-145.9 129.4,-130.6 134.2,-115.2 138.7,-99.6 142.2,-83.9 145.1,-67.9 146.9,-52 148.3,-38.5 155.9,-30.2 169.5',
+    'dark_blue:8:0.0.1.0:-248.4 55.7,-238.5 68.3,-227.5 80,-215.6 90.7,-202.7 100.2,-189.2 108.8,-175.2 116.5,-160.6 123.2,-145.9 129.4,-130.6 134.2,-115.2 138.7,-99.6 142.2,-83.9 145.1,-67.9 146.9,-52 148.3,-38.5 155.9,-30.2 169.5',
     'cyan:13:0.0.1.0:51.6 163.6,67 158.9,82.3 153.8,97.2 147.5,111.8 140.6,125.7 132.4,139.1 123.3,151.7 113.2,163.4 102.1,174.1 90,184.4 77.5,190.3 62.8',
     'magenta:6:0.0.1.0:-184.3 66.4,-171.1 76.2,-157.3 85.3,-142.9 93.5,-128.1 100.7,-112.7 106.8,-97 111.7,-81 115.9,-64.6 117.4',
-    'olive_green:12:0.0.1.0:24.3 175.4,9.6 169,-3.9 160.1,-15.8 149.3,-26.3 137.2,-35.2 123.7,-43.3 109.8,-51.6 96',
+    'olive_green:11:0.0.1.0:24.3 175.4,9.6 169,-3.9 160.1,-15.8 149.3,-26.3 137.2,-35.2 123.7,-43.3 109.8,-51.6 96',
     'orange:14:0.0.1.0:113.2 118.5,98.9 124.2,84.2 128.6,69.1 131.9,53.9 133.8,38.5 135.1',
-    'red:10:0.0.1.0:-124.7 5.2,-121.1 -9.5,-130.1 -21.6,-145.1 -22.6,-155.6 -11.8,-154.1 3.2,-141.7 11.7,-127.1 7.7,-120.7 -5.9'] },
+    'red:9:0.0.1.0:-124.7 5.2,-121.1 -9.5,-130.1 -21.6,-145.1 -22.6,-155.6 -11.8,-154.1 3.2,-141.7 11.7,-127.1 7.7,-120.7 -5.9'] },
   { name: "Fish", p: [
     'cyan:2:0.0.1.0:-27 -145.7,-41 -136.7,-53.5 -125.8,-60.6 -110.9',
     'magenta:16:0.0.1.0:49.8 -82.1,59.2 -94.5,64.3 -108.7,57.2 -122.3,45.1 -132.3,31.5 -140.1,17.9 -147.8,8 -159.8,-4 -169.6,-19.1 -173.2,-34.8 -172.6,-50 -168.9,-64.3 -162.5,-78.4 -155.7,-91.6 -147.2,-104.1 -137.7,-115.1 -126.7,-120.5 -112.1',
@@ -400,32 +451,32 @@ const LEVELS = [
     'pink:16:0.0.1.0:23.7 225.5,40.2 225.2,56.7 224.1,73.2 223,89.7 222,106.2 220.5,121.9 224.5,128.8 238.8,123 253.5,107.4 258.5',
     'green:26:0.0.1.0:39.7 225.3,22.6 225.5,5.5 225.5,-11.6 225.5,-28.7 225.5,-45.8 224.8,-62.9 223.7,-80 222.6'] },
   { name: "Lotus", p: [
-    'cyan:1:0.0.1.0:69.3 -251.8,82.9 -259.1,95.5 -268.3,108.9 -276.1,123.1 -282.4,137.8 -287.6,153 -290.7,168.4 -292.8,180.1 -285.9,178.9 -270.4',
-    'magenta:21:0.0.1.0:47 -85.7,62.8 -89.7,78.1 -95.5,92.4 -103.4,106 -112.4,118.8 -122.6,130.3 -134.1,140.5 -146.8,149.1 -160.7,156.9 -175,163.4 -190,167.7 -205.7,171.4 -221.6,173.8 -237.8,176.1 -254,178.8 -270.1,180.1 -286.3',
-    'olive_green:24:0.0.1.0:-88.7 -51.1,-96.2 -37.5,-106.3 -25.5,-111.6 -11.1,-97.7 -7.3,-82 -8.5,-66.6 -11.2,-51.7 -16,-37.8 -23.3,-25.4 -32.9,-14.7 -44.4,-3.6 -55.5,5.5 -68,17 -77.6,32.3 -81.3,47.3 -85.8,62.5 -89.6',
-    'orange:3:0.0.1.0:53.7 -88.7,63 -101,75.7 -110.3,87.6 -120.4,98.5 -131.7,108.5 -143.7,117.1 -156.8,124.5 -170.6,130.8 -185,136.1 -199.7,140.7 -214.7,145.2 -229.7,150.3 -244.5,157.4 -258.5,165.9 -271.6,179.3 -279',
-    'red:25:0.0.1.0:-61.5 -251.8,-74.7 -260.1,-87.5 -269,-101.2 -276.6,-115.6 -282.6,-130.5 -287.2,-145.9 -290.1,-161.4 -291.4,-168.6 -279.7,-167.2 -264.2,-164.5 -248.8,-162.4 -233.3,-159.6 -217.9,-156.2 -202.7,-152.5 -187.5',
-    'purple:7:0.0.1.0:-47.5 -87.8,-63.4 -92.6,-78.3 -100,-92.3 -108.9,-105.4 -119.2,-117.4 -130.7,-128.4 -143.2,-137.5 -157.1,-145.3 -171.8,-152.2 -186.9,-156.3 -203',
+    'cyan:14:0.0.1.0:69.3 -251.8,82.9 -259.1,95.5 -268.3,108.9 -276.1,123.1 -282.4,137.8 -287.6,153 -290.7,168.4 -292.8,180.1 -285.9,178.9 -270.4',
+    'magenta:1:0.0.1.0:47 -85.7,62.8 -89.7,78.1 -95.5,92.4 -103.4,106 -112.4,118.8 -122.6,130.3 -134.1,140.5 -146.8,149.1 -160.7,156.9 -175,163.4 -190,167.7 -205.7,171.4 -221.6,173.8 -237.8,176.1 -254,178.8 -270.1,180.1 -286.3',
+    'olive_green:17:0.0.1.0:-88.7 -51.1,-96.2 -37.5,-106.3 -25.5,-111.6 -11.1,-97.7 -7.3,-82 -8.5,-66.6 -11.2,-51.7 -16,-37.8 -23.3,-25.4 -32.9,-14.7 -44.4,-3.6 -55.5,5.5 -68,17 -77.6,32.3 -81.3,47.3 -85.8,62.5 -89.6',
+    'orange:16:0.0.1.0:53.7 -88.7,63 -101,75.7 -110.3,87.6 -120.4,98.5 -131.7,108.5 -143.7,117.1 -156.8,124.5 -170.6,130.8 -185,136.1 -199.7,140.7 -214.7,145.2 -229.7,150.3 -244.5,157.4 -258.5,165.9 -271.6,179.3 -279',
+    'red:0:0.0.1.0:-61.5 -251.8,-74.7 -260.1,-87.5 -269,-101.2 -276.6,-115.6 -282.6,-130.5 -287.2,-145.9 -290.1,-161.4 -291.4,-168.6 -279.7,-167.2 -264.2,-164.5 -248.8,-162.4 -233.3,-159.6 -217.9,-156.2 -202.7,-152.5 -187.5',
+    'purple:8:0.0.1.0:-47.5 -87.8,-63.4 -92.6,-78.3 -100,-92.3 -108.9,-105.4 -119.2,-117.4 -130.7,-128.4 -143.2,-137.5 -157.1,-145.3 -171.8,-152.2 -186.9,-156.3 -203',
     'sky_blue:23:0.0.1.0:99 -53.7,106.8 -40.1,117.4 -28.5,125.2 -14.9,115.2 -7.4,99.5 -9.1,83.9 -11.7,68.8 -16.1,54.5 -22.8,41.5 -31.7,29.9 -42.3,17.8 -52.3,7.8 -64.2,-2 -76.4,-17 -81.1,-32.5 -84,-47.8 -87.8,-62.8 -92.4',
-    'green:19:0.0.1.0:-161.2 -275.1,-150.2 -263.9,-142.2 -250.2,-136.1 -235.5,-131.3 -220.3,-127.2 -205,-122.7 -189.8,-117.1 -174.9,-109.8 -160.8,-101.5 -147.2,-91.9 -134.6,-81.2 -122.9,-69.4 -112.3,-56.9 -102.5,-51.1 -88.7',
+    'green:22:0.0.1.0:-161.2 -275.1,-150.2 -263.9,-142.2 -250.2,-136.1 -235.5,-131.3 -220.3,-127.2 -205,-122.7 -189.8,-117.1 -174.9,-109.8 -160.8,-101.5 -147.2,-91.9 -134.6,-81.2 -122.9,-69.4 -112.3,-56.9 -102.5,-51.1 -88.7',
     'pink:4:0.0.1.0:-21.4 -255.7,-27.4 -240.9,-31.4 -225.6,-34 -209.9,-35.5 -194,-35.6 -178.1,-34.6 -162.2,-32 -146.6,-27.9 -131.2,-21.9 -116.5,-16.2 -101.6',
-    'light_orange:10:0.0.1.0:31.7 -87.4,37.8 -102.3,47.9 -115.4,56.2 -129.7,63.1 -144.7,68.9 -160.1,72.7 -176.2,74.2 -192.7,74.3 -209.2,73.1 -225.7,70.3 -242,65.3 -257.7',
-    'lavender:18:0.0.1.0:70.2 -242.5,65.2 -258.1,59 -273.2,52 -288,43.6 -302.1,34.2 -315.5,23.9 -328.2,12.3 -339.8,-2.7 -340,-14.1 -328.3,-24.4 -315.5,-34 -302.3,-42.8 -288.5,-50.5 -274,-56.9 -259,-62.5 -243.6',
-    'brown:16:0.0.1.0:-57 -258.6,-62.5 -243.2,-65.3 -227.1,-67.6 -210.9,-67.8 -194.6,-66.1 -178.3,-62.6 -162.3,-57.8 -146.7,-50.7 -132,-41.9 -118.2,-31.8 -105.4,-20.1 -94,-21.8 -79.1',
-    'dark_blue:11:0.0.1.0:-269.7 -166.3,-260.8 -153.2,-251.3 -140.6,-242 -127.9,-232.5 -115.2,-222.4 -103,-211.2 -91.8,-199 -81.8,-185.5 -73.6,-171.3 -66.7,-156.5 -61,-141.3 -56.9,-125.7 -54.3,-109.9 -53.7,-94.1 -53.5,-78.3 -54.5,-63.1 -58.5,-48.3 -64.2,-33.1 -68.3,-21.8 -79.1,-19.8 -93.6',
-    'cyan:0:0.0.1.0:-154.7 -188.4,-170.6 -190.7,-186.4 -193.7,-202.4 -194.8,-218.5 -193.8,-234.3 -191.1,-249.8 -186.6,-264.4 -180.1,-269.7 -166.4,-260.7 -153.1',
-    'olive_green:17:0.0.1.0:165.1 -189.7,180.4 -191.7,195.7 -194.7,211.1 -196.7,226.7 -195.7,242 -193.2,257 -189.1,271.5 -183.5,281.6 -172.7,274.8 -159',
-    'orange:8:0.0.1.0:35.6 -79.6,47.4 -69.7,62.8 -65.8,77.5 -59.8,93 -56.2,108.9 -56.3,124.8 -56.3,140.7 -57,156.3 -59.8,171.6 -64,186.4 -69.9,200.5 -77.2,213.5 -86.4,225.5 -96.8,236.4 -108.4,246.4 -120.7,255.9 -133.5,265.2 -146.4,274.9 -159,281.5 -173.1',
+    'light_orange:3:0.0.1.0:31.7 -87.4,37.8 -102.3,47.9 -115.4,56.2 -129.7,63.1 -144.7,68.9 -160.1,72.7 -176.2,74.2 -192.7,74.3 -209.2,73.1 -225.7,70.3 -242,65.3 -257.7',
+    'lavender:19:0.0.1.0:70.2 -242.5,65.2 -258.1,59 -273.2,52 -288,43.6 -302.1,34.2 -315.5,23.9 -328.2,12.3 -339.8,-2.7 -340,-14.1 -328.3,-24.4 -315.5,-34 -302.3,-42.8 -288.5,-50.5 -274,-56.9 -259,-62.5 -243.6',
+    'brown:25:0.0.1.0:-57 -258.6,-62.5 -243.2,-65.3 -227.1,-67.6 -210.9,-67.8 -194.6,-66.1 -178.3,-62.6 -162.3,-57.8 -146.7,-50.7 -132,-41.9 -118.2,-31.8 -105.4,-20.1 -94,-21.8 -79.1',
+    'dark_blue:12:0.0.1.0:-269.7 -166.3,-260.8 -153.2,-251.3 -140.6,-242 -127.9,-232.5 -115.2,-222.4 -103,-211.2 -91.8,-199 -81.8,-185.5 -73.6,-171.3 -66.7,-156.5 -61,-141.3 -56.9,-125.7 -54.3,-109.9 -53.7,-94.1 -53.5,-78.3 -54.5,-63.1 -58.5,-48.3 -64.2,-33.1 -68.3,-21.8 -79.1,-19.8 -93.6',
+    'cyan:6:0.0.1.0:-154.7 -188.4,-170.6 -190.7,-186.4 -193.7,-202.4 -194.8,-218.5 -193.8,-234.3 -191.1,-249.8 -186.6,-264.4 -180.1,-269.7 -166.4,-260.7 -153.1',
+    'olive_green:7:0.0.1.0:165.1 -189.7,180.4 -191.7,195.7 -194.7,211.1 -196.7,226.7 -195.7,242 -193.2,257 -189.1,271.5 -183.5,281.6 -172.7,274.8 -159',
+    'orange:24:0.0.1.0:35.6 -79.6,47.4 -69.7,62.8 -65.8,77.5 -59.8,93 -56.2,108.9 -56.3,124.8 -56.3,140.7 -57,156.3 -59.8,171.6 -64,186.4 -69.9,200.5 -77.2,213.5 -86.4,225.5 -96.8,236.4 -108.4,246.4 -120.7,255.9 -133.5,265.2 -146.4,274.9 -159,281.5 -173.1',
     'magenta:5:0.0.1.0:69.3 -65.4,83.7 -70.6,99.4 -71.9,115 -74.5,130.2 -78.5,145.2 -83.4,159.4 -90.3,172.9 -98.4,185.6 -107.7,197.5 -118.1,208.8 -129.1,220.5 -139.6,233 -149.2,246.5 -157.5,260.9 -163.8,276.4 -165.1',
-    'red:12:0.0.1.0:-57.6 -62.8,-72 -68,-87.8 -69.2,-103.4 -71.5,-118.7 -75.5,-133.7 -80.5,-147.9 -87.5,-161.7 -95.3,-174.3 -104.9,-186.1 -115.4,-197.4 -126.5,-209 -137.2,-221.7 -146.6,-235.1 -155.1,-249.4 -161.7,-264.7 -162.5',
-    'purple:22:0.0.1.0:8.4 -55,8.9 -39,9.7 -23.1,9.7 -7.1,9.5 8.9,7.8 24.8,5.5 40.7,2.7 56.4,-0.9 72,-5.2 87.4,-9.6 102.8,-13.8 118.3,-15.5 134,-1.9 139.6,13.6 143.3,25 154.3,30 169.3,30 185.3,25.8 200.7,17.4 214.3,6.2 225.6,-6.6 235.2,-21 242.1,-34.9 249.8',
-    'sky_blue:15:0.0.1.0:-272.8 136.4,-279.9 151.1,-282.5 167.2,-281 183.4,-275.1 198.6,-265.7 211.9,-254.1 223.3,-240.8 232.8,-226.4 240.6,-211.4 247.1,-195.9 252.2,-180.2 256.6,-164.2 260.3,-148.1 262.5,-131.7 263.4,-115.4 263.4,-99.1 263.1,-82.8 261.3,-66.8 258.2,-50.9 254.3,-35.2 250,-21 242.1',
-    'green:20:0.0.1.0:-101.3 164.6,-93.5 150.3,-84.3 136.9,-73.3 124.8,-61.7 113.3,-54.3 99.6,-65.3 88.5,-80.4 82.2,-96.1 77.7,-112.2 75.6,-128.5 74.5,-144.9 74.5,-161.1 75.9,-177.3 78.2,-193.1 82.3,-208.5 87.7,-223.4 94.4,-237.6 102.5,-250.9 111.9,-262.7 123.2,-272.6 136.2,-279.8 150.8',
-    'pink:13:0.0.1.0:-33 224.6,-47.7 219.4,-58.8 207.9,-70.6 196.9,-83.2 187.1,-96.5 178.2,-101.3 164.7,-93.6 150.6',
+    'red:18:0.0.1.0:-57.6 -62.8,-72 -68,-87.8 -69.2,-103.4 -71.5,-118.7 -75.5,-133.7 -80.5,-147.9 -87.5,-161.7 -95.3,-174.3 -104.9,-186.1 -115.4,-197.4 -126.5,-209 -137.2,-221.7 -146.6,-235.1 -155.1,-249.4 -161.7,-264.7 -162.5',
+    'purple:21:0.0.1.0:8.4 -55,8.9 -39,9.7 -23.1,9.7 -7.1,9.5 8.9,7.8 24.8,5.5 40.7,2.7 56.4,-0.9 72,-5.2 87.4,-9.6 102.8,-13.8 118.3,-15.5 134,-1.9 139.6,13.6 143.3,25 154.3,30 169.3,30 185.3,25.8 200.7,17.4 214.3,6.2 225.6,-6.6 235.2,-21 242.1,-34.9 249.8',
+    'sky_blue:13:0.0.1.0:-272.8 136.4,-279.9 151.1,-282.5 167.2,-281 183.4,-275.1 198.6,-265.7 211.9,-254.1 223.3,-240.8 232.8,-226.4 240.6,-211.4 247.1,-195.9 252.2,-180.2 256.6,-164.2 260.3,-148.1 262.5,-131.7 263.4,-115.4 263.4,-99.1 263.1,-82.8 261.3,-66.8 258.2,-50.9 254.3,-35.2 250,-21 242.1',
+    'green:9:0.0.1.0:-101.3 164.6,-93.5 150.3,-84.3 136.9,-73.3 124.8,-61.7 113.3,-54.3 99.6,-65.3 88.5,-80.4 82.2,-96.1 77.7,-112.2 75.6,-128.5 74.5,-144.9 74.5,-161.1 75.9,-177.3 78.2,-193.1 82.3,-208.5 87.7,-223.4 94.4,-237.6 102.5,-250.9 111.9,-262.7 123.2,-272.6 136.2,-279.8 150.8',
+    'pink:20:0.0.1.0:-33 224.6,-47.7 219.4,-58.8 207.9,-70.6 196.9,-83.2 187.1,-96.5 178.2,-101.3 164.7,-93.6 150.6',
     'light_orange:2:0.0.1.0:-159.9 240.1,-153 226.5,-145.1 213.4,-136.2 200.9,-126.7 188.9,-117.5 176.8,-115.9 161.8,-121.7 147.8,-129.5 134.6,-138.7 122.4,-148.9 111,-159.9 100.3',
-    'lavender:6:0.0.1.0:-96.4 159.9,-80.5 157.2,-65.1 151.8,-49.8 146.4,-33.9 143.2,-23.9 152,-26.5 168.1,-29.1 184.1,-30.8 200.3,-31.8 216.5,-32.8 232.8',
-    'brown:14:0.0.1.0:-11 345,-15.9 329.4,-20.8 313.8,-24.8 298,-28.1 281.9,-30.1 265.7,-31.5 249.4,-32.8 233.1,-31.8 216.8',
-    'dark_blue:9:0.0.1.0:-247.9 184.5,-233.6 179.2,-219.1 174.2,-204.4 170,-189.4 167.1,-174.2 165.5,-158.9 165.1,-143.7 165.6,-128.5 167.4,-113.3 168.9'] },
+    'lavender:11:0.0.1.0:-96.4 159.9,-80.5 157.2,-65.1 151.8,-49.8 146.4,-33.9 143.2,-23.9 152,-26.5 168.1,-29.1 184.1,-30.8 200.3,-31.8 216.5,-32.8 232.8',
+    'brown:10:0.0.1.0:-11 345,-15.9 329.4,-20.8 313.8,-24.8 298,-28.1 281.9,-30.1 265.7,-31.5 249.4,-32.8 233.1,-31.8 216.8',
+    'dark_blue:15:0.0.1.0:-247.9 184.5,-233.6 179.2,-219.1 174.2,-204.4 170,-189.4 167.1,-174.2 165.5,-158.9 165.1,-143.7 165.6,-128.5 167.4,-113.3 168.9'] },
   { name: "Pear", p: [
     'cyan:13:0.0.1.0:100.7 -265,86.5 -268.8,73.1 -273.9,70.2 -288.1,73.2 -302.4,80.7 -315',
     'magenta:14:0.0.1.0:-42.1 -312.1,-32.2 -299.6,-24 -286,-17.2 -271.6,-11.6 -256.7,-2.9 -244,12.3 -239,27.8 -235.6,43.7 -234.1,59.6 -233.6,75.6 -234.1,91.3 -236.4,106.5 -241.3,121.2 -247.5,135 -255.5,147.3 -265.5,158.5 -276.9,168.1 -289.6,176.9 -302.8,184.7 -316.8,190 -331.6',
@@ -446,33 +497,33 @@ const LEVELS = [
     'orange:1:0.0.1.0:180.7 199.3,176 214.4,170.6 229.3,163.3 243.3,154.2 256.3,143.4 267.9,131.3 278.1,117.9 286.4',
     'red:4:0.0.1.0:-94.3 -42.9,-100.7 -29.4,-115.1 -25.5,-127.3 -33.9,-128.7 -48.7,-118.3 -59.3,-103.5 -58.2,-94.7 -46.2,-98.3 -31.8'] },
   { name: "Butterfly", p: [
-    'cyan:15:0.0.1.0:51 -148.8,41.4 -136.5,32.8 -123.5,25 -109.9,18 -95.9,12.3 -81.3,5.7 -67.3,-7.2 -58.5,-10.5 -44,-13.1 -28.8',
-    'magenta:7:0.0.1.0:12.9 34,13.1 50.1,13.4 66.2,12.4 82.2,10.6 98.2,6.5 113.7,-5.2 114.1,-9.6 98.6,-12 82.8,-13 66.7,-12.4 50.7,-12.3 34.6,-13.3 18.7,-16.6 3,-16.6 -13.1,-13.1 -28.7,-10.6 -44.3',
-    'olive_green:18:0.0.1.0:242.1 -237.1,226.7 -233.1,211.7 -228.2,197 -222.1,182.7 -215.2,168.9 -207.5,155.5 -198.9,142.6 -189.8,130 -180.1,118.1 -169.6,106.5 -158.8,95.4 -147.5,84.7 -135.7,74.6 -123.5,64.9 -111,55.6 -98.1,47 -84.8,38.7 -71.3,31.2 -57.3,23.8 -43.3,17.5 -28.7,17.1 -13,17 2.9,14 18.4,12.9 34.2,13.1 50',
-    'orange:9:0.0.1.0:163.5 0.5,179.3 1.4,195.1 2.3,211 1.9,226.4 -1.5,240.4 -8.8,251.4 -20.2,258.9 -34.1,263.5 -49.3,269.7 -63.9,272.5 -79.4,273.7 -95.2,279.8 -109.8,283.2 -125.1,287.7 -140.1,294.8 -154.3,298.4 -169.7,305.7 -183.7,309.4 -199.1,308.9 -214.9,302.3 -229.1,289 -237.4,273.5 -240.1,257.6 -239.5,242 -237.1,226.6 -233',
-    'red:23:0.0.1.0:18.2 -7,34.3 -8.5,50.5 -10.2,66.7 -11.1,83 -11.5,99.2 -10.4,115.3 -8.4,131.3 -5.6,147.2 -2.2,163.2 0.5,179.4 1.4',
-    'purple:20:0.0.1.0:-48.6 -146.5,-39 -134.9,-30.8 -122.2,-23.3 -109,-16.6 -95.4,-11 -81.4,-4.6 -67.8,7.6 -59,12 -45.4,15.8 -31.6',
-    'sky_blue:13:0.0.1.0:-246.7 -138.3,-230 -139.3,-213.4 -137.4,-197 -133.9,-181.2 -128.4,-166.3 -121,-152.9 -110.9,-140.9 -99.3,-128.7 -87.7,-116 -76.8,-104.9 -64.5',
-    'green:21:0.0.1.0:246.7 -138.3,230.8 -139.3,214.9 -137.6,199.3 -134.2,184.1 -129.3,169.7 -122.3,156.6 -113.1,145.1 -102.1,133.5 -91,121.6 -80.3,109.1 -70.4,96.2 -60.9,82.5 -52.8,68.8 -44.3,55.1 -36.1,41.5 -27.8,27.5 -19.9',
-    'pink:12:0.0.1.0:228 -60.9,212.9 -64.2,197.8 -67,182.6 -69,167.2 -70.2,151.9 -69.9,136.5 -68.7,121.3 -66.4,106.1 -65.6',
-    'light_orange:25:0.0.1.0:-228 -60.9,-211.9 -64.3,-195.8 -67.3,-179.6 -69.4,-163.2 -70.3,-146.9 -69.8,-130.6 -68,-114.4 -65.2,-98.4 -62,-84 -54.3,-70.1 -45.7,-56 -37.3,-41.8 -29.1,-27.5 -21.1',
-    'lavender:6:0.0.1.0:-14.7 -31.6,-23.8 -44.7,-31 -58.9,-38.7 -73,-47.1 -86.6,-56.1 -99.9,-65.3 -113,-75.2 -125.6,-85.5 -137.9,-96.2 -149.8,-107.5 -161.2,-119.3 -172,-131.5 -182.3,-144.3 -192,-157.5 -201.1,-171.2 -209.4,-185.2 -217.1,-199.7 -224,-214.6 -229.9,-229.9 -234.5,-245.6 -237.9,-261.5 -239.9,-277.4 -239.6',
-    'brown:3:0.0.1.0:-162.6 0.5,-178.2 1.1,-193.8 2.3,-209.5 2,-224.8 -1.1,-238.5 -8.5,-249.9 -19.3,-257.7 -32.8,-262.3 -47.8,-268.3 -62.2,-272.7 -77.2,-273.1 -92.8,-278.3 -107.5,-282.7 -122.4,-285.8 -137.7,-293.2 -151.4,-297 -166.6,-303.7 -180.7,-308.5 -195.6,-309.1 -211.2,-304 -225.9,-292.3 -235.9,-277.1 -239.7,-261.5 -239.9',
-    'dark_blue:0:0.0.1.0:-17 -7,-33.2 -8.5,-49.4 -10.3,-65.6 -11.2,-81.9 -11.6,-98.2 -10.5,-114.3 -8.4,-130.4 -6.1,-146.3 -2.3,-162.3 0.5,-178.6 1.2',
-    'cyan:4:0.0.1.0:-164.7 2.3,-176.3 13.4,-190.1 22,-202.9 32,-213.9 43.9,-220 58.9,-225.7 74,-229 89.6,-222.7 104.5,-221.7 120.6,-220.5 136.4,-208.8 147.6,-199.6 160.7,-198 176.8,-202.5 192.3,-210.2 206.6,-218.1 220.8,-217.4 236.3,-202.8 236.2,-193.2 223.2',
-    'olive_green:5:0.0.1.0:-13.5 41,-23.5 53.5,-30.2 68.3,-36.3 83.4,-42.6 98.4,-48.2 113.7,-54 128.9,-60 144,-66.7 158.9,-74.2 173.3,-84.2 186,-98.9 192.7,-112.2 201.5,-125.3 210.8,-140.8 208,-154.9 200,-170.9 200.2,-184 209.5,-193.1 223,-202.6 236.1',
-    'magenta:26:0.0.1.0:165.8 2.3,176.9 13.6,190.6 22.2,203.4 31.9,214.3 43.8,220.2 58.7,225.7 73.8,229.6 89.2,223.7 104.1,222.1 119.9,221.1 135.8,209.9 147.1,200.4 160,198 175.8,201.7 191.4,209.2 205.7,217.1 219.7,217.9 235.4,203.7 236.8,193.8 224.2',
-    'orange:2:0.0.1.0:17 42.2,25.5 55.7,31.8 70.6,37.6 85.7,43.3 100.8,49.2 115.9,55.3 130.8,61.1 145.9,67.4 160.8,75.1 175,85.8 187,100.5 193.4,113.5 202.6,127.1 210.9,142.4 207.4,156.6 199.8,172.4 200.8,185.1 210.5,193.8 224.1,203.6 236.7',
-    'red:8:0.0.1.0:-202.2 63.3,-187.6 55.1,-172.7 47.5,-157.5 40.6,-141.6 35.6,-125.5 31.1,-109.1 27.7,-92.6 25.3,-76.7 20.2,-60.9 14.8,-44.9 10.1,-28.7 5.9',
-    'purple:17:0.0.1.0:202.2 63.3,187.9 54.9,173 47.5,157.7 41.1,141.9 35.8,126 31.2,109.7 27.8,93.3 25.4,77.6 20.2,61.9 14.8,45.9 10.2,29.9 5.9',
-    'sky_blue:19:0.0.1.0:-109.6 167.6,-104.9 152.4,-99.6 137.3,-93.7 122.5,-88 107.6,-81.8 92.9,-74.4 78.8,-67.1 64.7,-56 53.2,-44.9 41.8,-33.9 30.2,-22.9 18.8',
-    'green:16:0.0.1.0:96.7 27,107.6 38.8,119.1 50.3,128.7 63.4,134.4 78.5,127.3 91.1,111.3 89.8,96.6 83,82.6 74.7,69.4 65.3,57.6 54.1,46.2 42.5,35.2 30.6,24 18.8',
-    'pink:10:0.0.1.0:-95.5 27,-106.4 38.2,-117.5 49.3,-127 61.8,-133.8 75.9,-129.7 89.8,-114.4 90.7,-99.8 85.1,-86 77.5,-72.1 70.3',
-    'light_orange:11:0.0.1.0:109.6 167.6,105.7 153.2,100.7 139.2,95.5 125.3,90.4 111.3,84.3 97.8,77.9 84.4,73.3 70.3',
-    'lavender:14:0.0.1.0:-198.7 116,-187.1 105.6,-174.9 96.1,-162 87.4,-148.6 79.6,-134.2 73.8',
-    'brown:22:0.0.1.0:198.7 114.9,187.1 104.9,175.1 95.7,162.5 87.2,149.4 79.5,135.4 73.8',
-    'dark_blue:1:0.0.1.0:-169.4 157.1,-161.4 143.3,-152.7 130.1,-143 117.5,-132.6 105.6,-123.6 92.6',
-    'cyan:24:0.0.1.0:169.4 157.1,161.9 143.4,153.6 130.3,144 118.1,133.9 106.3,124.8 93.8'] },
+    'cyan:25:0.0.1.0:51 -148.8,41.4 -136.5,32.8 -123.5,25 -109.9,18 -95.9,12.3 -81.3,5.7 -67.3,-7.2 -58.5,-10.5 -44,-13.1 -28.8',
+    'magenta:21:0.0.1.0:12.9 34,13.1 50.1,13.4 66.2,12.4 82.2,10.6 98.2,6.5 113.7,-5.2 114.1,-9.6 98.6,-12 82.8,-13 66.7,-12.4 50.7,-12.3 34.6,-13.3 18.7,-16.6 3,-16.6 -13.1,-13.1 -28.7,-10.6 -44.3',
+    'olive_green:24:0.0.1.0:242.1 -237.1,226.7 -233.1,211.7 -228.2,197 -222.1,182.7 -215.2,168.9 -207.5,155.5 -198.9,142.6 -189.8,130 -180.1,118.1 -169.6,106.5 -158.8,95.4 -147.5,84.7 -135.7,74.6 -123.5,64.9 -111,55.6 -98.1,47 -84.8,38.7 -71.3,31.2 -57.3,23.8 -43.3,17.5 -28.7,17.1 -13,17 2.9,14 18.4,12.9 34.2,13.1 50',
+    'orange:16:0.0.1.0:163.5 0.5,179.3 1.4,195.1 2.3,211 1.9,226.4 -1.5,240.4 -8.8,251.4 -20.2,258.9 -34.1,263.5 -49.3,269.7 -63.9,272.5 -79.4,273.7 -95.2,279.8 -109.8,283.2 -125.1,287.7 -140.1,294.8 -154.3,298.4 -169.7,305.7 -183.7,309.4 -199.1,308.9 -214.9,302.3 -229.1,289 -237.4,273.5 -240.1,257.6 -239.5,242 -237.1,226.6 -233',
+    'red:22:0.0.1.0:18.2 -7,34.3 -8.5,50.5 -10.2,66.7 -11.1,83 -11.5,99.2 -10.4,115.3 -8.4,131.3 -5.6,147.2 -2.2,163.2 0.5,179.4 1.4',
+    'purple:13:0.0.1.0:-48.6 -146.5,-39 -134.9,-30.8 -122.2,-23.3 -109,-16.6 -95.4,-11 -81.4,-4.6 -67.8,7.6 -59,12 -45.4,15.8 -31.6',
+    'sky_blue:17:0.0.1.0:-246.7 -138.3,-230 -139.3,-213.4 -137.4,-197 -133.9,-181.2 -128.4,-166.3 -121,-152.9 -110.9,-140.9 -99.3,-128.7 -87.7,-116 -76.8,-104.9 -64.5',
+    'green:1:0.0.1.0:246.7 -138.3,230.8 -139.3,214.9 -137.6,199.3 -134.2,184.1 -129.3,169.7 -122.3,156.6 -113.1,145.1 -102.1,133.5 -91,121.6 -80.3,109.1 -70.4,96.2 -60.9,82.5 -52.8,68.8 -44.3,55.1 -36.1,41.5 -27.8,27.5 -19.9',
+    'pink:3:0.0.1.0:228 -60.9,212.9 -64.2,197.8 -67,182.6 -69,167.2 -70.2,151.9 -69.9,136.5 -68.7,121.3 -66.4,106.1 -65.6',
+    'light_orange:19:0.0.1.0:-228 -60.9,-211.9 -64.3,-195.8 -67.3,-179.6 -69.4,-163.2 -70.3,-146.9 -69.8,-130.6 -68,-114.4 -65.2,-98.4 -62,-84 -54.3,-70.1 -45.7,-56 -37.3,-41.8 -29.1,-27.5 -21.1',
+    'lavender:0:0.0.1.0:-14.7 -31.6,-23.8 -44.7,-31 -58.9,-38.7 -73,-47.1 -86.6,-56.1 -99.9,-65.3 -113,-75.2 -125.6,-85.5 -137.9,-96.2 -149.8,-107.5 -161.2,-119.3 -172,-131.5 -182.3,-144.3 -192,-157.5 -201.1,-171.2 -209.4,-185.2 -217.1,-199.7 -224,-214.6 -229.9,-229.9 -234.5,-245.6 -237.9,-261.5 -239.9,-277.4 -239.6',
+    'brown:5:0.0.1.0:-162.6 0.5,-178.2 1.1,-193.8 2.3,-209.5 2,-224.8 -1.1,-238.5 -8.5,-249.9 -19.3,-257.7 -32.8,-262.3 -47.8,-268.3 -62.2,-272.7 -77.2,-273.1 -92.8,-278.3 -107.5,-282.7 -122.4,-285.8 -137.7,-293.2 -151.4,-297 -166.6,-303.7 -180.7,-308.5 -195.6,-309.1 -211.2,-304 -225.9,-292.3 -235.9,-277.1 -239.7,-261.5 -239.9',
+    'dark_blue:10:0.0.1.0:-17 -7,-33.2 -8.5,-49.4 -10.3,-65.6 -11.2,-81.9 -11.6,-98.2 -10.5,-114.3 -8.4,-130.4 -6.1,-146.3 -2.3,-162.3 0.5,-178.6 1.2',
+    'cyan:9:0.0.1.0:-164.7 2.3,-176.3 13.4,-190.1 22,-202.9 32,-213.9 43.9,-220 58.9,-225.7 74,-229 89.6,-222.7 104.5,-221.7 120.6,-220.5 136.4,-208.8 147.6,-199.6 160.7,-198 176.8,-202.5 192.3,-210.2 206.6,-218.1 220.8,-217.4 236.3,-202.8 236.2,-193.2 223.2',
+    'olive_green:2:0.0.1.0:-13.5 41,-23.5 53.5,-30.2 68.3,-36.3 83.4,-42.6 98.4,-48.2 113.7,-54 128.9,-60 144,-66.7 158.9,-74.2 173.3,-84.2 186,-98.9 192.7,-112.2 201.5,-125.3 210.8,-140.8 208,-154.9 200,-170.9 200.2,-184 209.5,-193.1 223,-202.6 236.1',
+    'magenta:23:0.0.1.0:165.8 2.3,176.9 13.6,190.6 22.2,203.4 31.9,214.3 43.8,220.2 58.7,225.7 73.8,229.6 89.2,223.7 104.1,222.1 119.9,221.1 135.8,209.9 147.1,200.4 160,198 175.8,201.7 191.4,209.2 205.7,217.1 219.7,217.9 235.4,203.7 236.8,193.8 224.2',
+    'orange:11:0.0.1.0:17 42.2,25.5 55.7,31.8 70.6,37.6 85.7,43.3 100.8,49.2 115.9,55.3 130.8,61.1 145.9,67.4 160.8,75.1 175,85.8 187,100.5 193.4,113.5 202.6,127.1 210.9,142.4 207.4,156.6 199.8,172.4 200.8,185.1 210.5,193.8 224.1,203.6 236.7',
+    'red:15:0.0.1.0:-202.2 63.3,-187.6 55.1,-172.7 47.5,-157.5 40.6,-141.6 35.6,-125.5 31.1,-109.1 27.7,-92.6 25.3,-76.7 20.2,-60.9 14.8,-44.9 10.1,-28.7 5.9',
+    'purple:8:0.0.1.0:202.2 63.3,187.9 54.9,173 47.5,157.7 41.1,141.9 35.8,126 31.2,109.7 27.8,93.3 25.4,77.6 20.2,61.9 14.8,45.9 10.2,29.9 5.9',
+    'sky_blue:20:0.0.1.0:-109.6 167.6,-104.9 152.4,-99.6 137.3,-93.7 122.5,-88 107.6,-81.8 92.9,-74.4 78.8,-67.1 64.7,-56 53.2,-44.9 41.8,-33.9 30.2,-22.9 18.8',
+    'green:26:0.0.1.0:96.7 27,107.6 38.8,119.1 50.3,128.7 63.4,134.4 78.5,127.3 91.1,111.3 89.8,96.6 83,82.6 74.7,69.4 65.3,57.6 54.1,46.2 42.5,35.2 30.6,24 18.8',
+    'pink:18:0.0.1.0:-95.5 27,-106.4 38.2,-117.5 49.3,-127 61.8,-133.8 75.9,-129.7 89.8,-114.4 90.7,-99.8 85.1,-86 77.5,-72.1 70.3',
+    'light_orange:12:0.0.1.0:109.6 167.6,105.7 153.2,100.7 139.2,95.5 125.3,90.4 111.3,84.3 97.8,77.9 84.4,73.3 70.3',
+    'lavender:7:0.0.1.0:-198.7 116,-187.1 105.6,-174.9 96.1,-162 87.4,-148.6 79.6,-134.2 73.8',
+    'brown:14:0.0.1.0:198.7 114.9,187.1 104.9,175.1 95.7,162.5 87.2,149.4 79.5,135.4 73.8',
+    'dark_blue:6:0.0.1.0:-169.4 157.1,-161.4 143.3,-152.7 130.1,-143 117.5,-132.6 105.6,-123.6 92.6',
+    'cyan:4:0.0.1.0:169.4 157.1,161.9 143.4,153.6 130.3,144 118.1,133.9 106.3,124.8 93.8'] },
 ];
 
 function distToSeg(px, py, ax, ay, bx, by) {
@@ -1408,7 +1459,7 @@ const SKETCH_VIEW = {
 
 // ---------- the shell: screens around the game ----------
 const $ = (id) => document.getElementById(id);
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const store = {
   get(k, d) { try { const v = localStorage.getItem('zt2.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('zt2.' + k, JSON.stringify(v)); } catch (e) { /* the game still works, it just forgets */ } },
@@ -1419,20 +1470,19 @@ const settings = { sound: store.get('sound', true), vibe: store.get('vibe', true
 const values = () => Object.fromEntries(Object.entries(TUNING).map(([name, entry]) => [name, entry.value]));
 const N = LEVELS.length;
 
-// ---- icons ----
+// ---- icons: glyphs are vector, trophies are Owl 3D pictures ----
 const ICON = {
   play: '<svg viewBox="0 0 32 32"><path d="M9 5l18 11L9 27z" fill="#fff"/></svg>',
   pause: '<svg viewBox="0 0 32 32"><rect x="7" y="5" width="7" height="22" rx="2" fill="#fff"/><rect x="18" y="5" width="7" height="22" rx="2" fill="#fff"/></svg>',
   restart: '<svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3.2-7.3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M27 3v9h-9z" fill="#fff"/></svg>',
   home: '<svg viewBox="0 0 32 32"><path d="M16 4L3 15h4v12h7v-7h4v7h7V15h4z" fill="#fff"/></svg>',
   back: '<svg viewBox="0 0 32 32"><path d="M20 5L8 16l12 11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  gear: '<svg viewBox="0 0 32 32"><g fill="#fff"><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(0 16 16)"/><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(45 16 16)"/><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(90 16 16)"/><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(135 16 16)"/><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(180 16 16)"/><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(225 16 16)"/><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(270 16 16)"/><rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(315 16 16)"/><path fill-rule="evenodd" d="M16 6.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 5.500a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></g></svg>',
+  gear: '<svg viewBox="0 0 32 32"><g fill="#fff">' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="14" y="1.5" width="4" height="7" rx="1.6" transform="rotate(${a} 16 16)"/>`).join('') + '<path fill-rule="evenodd" d="M16 6.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 5.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></g></svg>',
   x: '<svg viewBox="0 0 32 32"><path d="M8 8l16 16M24 8L8 24" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
 };
-const starPoly = (() => { const p = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 7 : 16, a = -Math.PI / 2 + (i * Math.PI) / 5; p.push((16 + r * Math.cos(a)).toFixed(1) + ',' + (17 + r * Math.sin(a)).toFixed(1)); } return p.join(' '); })();
-const STAR = (on) => `<svg class="star ${on ? '' : 'empty'}" viewBox="0 0 32 32"><polygon points="${starPoly}" fill="${on ? '#ffd23f' : '#d9cdd1'}" stroke="#2f3f93" stroke-width="2.4" stroke-linejoin="round"/>${on ? '<polygon points="16,6 18,12 13,13" fill="#fff" opacity=".7"/>' : ''}</svg>`;
-const HEART = (on) => `<svg viewBox="0 0 32 30" class="${on ? '' : 'off'}"><path d="M16 28C5 20 1 14 1 9c0-4 3-8 8-8 3 0 6 2 7 5 1-3 4-5 7-5 5 0 8 4 8 8 0 5-4 11-15 19z" fill="${on ? '#ff4d6d' : '#cfc3c8'}" stroke="#2f3f93" stroke-width="2.4" stroke-linejoin="round"/>${on ? '<ellipse cx="9" cy="9" rx="3" ry="2" fill="#fff" opacity=".75" transform="rotate(-30 9 9)"/>' : ''}</svg>`;
-const LOCK = '<svg viewBox="0 0 32 32"><rect x="6" y="14" width="20" height="14" rx="4" fill="#8f8187" stroke="#2f3f93" stroke-width="2.4"/><path d="M10 14v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#2f3f93" stroke-width="3"/><circle cx="16" cy="21" r="2.4" fill="#2f3f93"/></svg>';
+const STAR = (on, cls = 'star3') => `<img class="${cls} ${on ? '' : 'off'}" src="art/ui_star.png" alt="">`;
+const HEART = (on) => `<img class="heart ${on ? '' : 'off'}" src="art/ui_heart.png" alt="">`;
+const LOCK = '<img src="art/ui_lock.png" alt="Locked">';
 
 // ---- picture of a level, drawn small from its zipper lines ----
 const SWATCH = { cyan: '#2AC5F2', magenta: '#E43FD0', olive_green: '#8DB228', sky_blue: '#4DB0F5', pink: '#FF7FB6', dark_green: '#1F7A4A', orange_red: '#F2602A', orange: '#F5961E', red: '#E03A44', light_pink: '#F7A8C8', purple: '#8D55E3', light_orange: '#FBBE63', brown: '#93592F', lavender: '#B7A2F0', green: '#3CB868', dark_blue: '#0C3E7D' };
@@ -1464,7 +1514,7 @@ function paintHome() {
   const i = nextLevel();
   $('hero').innerHTML = thumb(i) + `<b>Level ${i + 1} · ${LEVELS[i].name}</b>`;
   document.querySelector('[data-action="play"]').innerHTML = `${ICON.play}<span>Play</span>`;
-  $('homeStars').innerHTML = STAR(true).replace('class="star "', 'class="star"') + `<span>${totalStars()}/${N * 3}</span>`;
+  $('homeStars').innerHTML = STAR(true) + `<span>${totalStars()}/${N * 3}</span>`;
   $('ver').textContent = 'v' + VERSION;
 }
 function paintLevels() {
@@ -1479,7 +1529,8 @@ function paintLevels() {
 }
 
 // ---- the game ----
-let state, current = 0, busy = false, shownHearts = -1, view;
+let state, current = 0, busy = false, shownHearts = -1, view, taughtBlock = false, hintTimer = 0;
+function say(text, ms) { const h = $('hint'); h.textContent = text; h.classList.add('on'); clearTimeout(hintTimer); if (ms) hintTimer = setTimeout(() => h.classList.remove('on'), ms); }
 function makeView() {
   view = SKETCH_VIEW.create($('stage'), {
     onMove(move) {
@@ -1488,7 +1539,11 @@ function makeView() {
       if (result.state === state) return;
       const hit = result.events.some((e) => e.type === 'blocked');
       state = result.state; hud();
-      if (hit) { $('hearts').classList.add('hit'); setTimeout(() => $('hearts').classList.remove('hit'), 280); if (settings.vibe && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) { /* no vibration here */ } } }
+      if (hit) {
+        $('hearts').classList.add('hit'); setTimeout(() => $('hearts').classList.remove('hit'), 280);
+        if (settings.vibe && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) { /* no vibration here */ } }
+        if (!taughtBlock) { taughtBlock = true; say('That one is covered. Free the zippers on top first.', 3200); }
+      } else { clearTimeout(hintTimer); $('hint').classList.remove('on'); }
       const shown = view.show(state, result.events);
       if (SKETCH_RULES.outcome(state) !== 'playing') { busy = true; Promise.resolve(shown).then(finish); }
     },
@@ -1497,12 +1552,12 @@ function makeView() {
   }, values());
 }
 function hud() {
-  const total = state.pieces.length, left = state.pieces.filter((p) => p.alive).length;
+  const total = state.pieces.length, left = state.pieces.filter((p) => p.alive).length, done = (total - left) / total;
   $('lvlChip').textContent = `Level ${current + 1}`;
-  $('progFill').style.width = `${((total - left) / total) * 100}%`;
+  $('progFill').style.width = `${done * 100}%`; $('progPull').style.left = `${done * 100}%`;
   $('leftChip').textContent = `${left} of ${total} zippers left`;
   if ($('hearts').children.length !== state.maxHearts) $('hearts').innerHTML = Array.from({ length: state.maxHearts }, () => HEART(true)).join('');
-  [...$('hearts').children].forEach((h, i) => { const on = i < state.hearts; h.innerHTML = HEART(on).replace(/^<svg[^>]*>|<\/svg>$/g, ''); h.classList.toggle('off', !on); });
+  [...$('hearts').children].forEach((h, i) => h.classList.toggle('off', i >= state.hearts));
   if (shownHearts > state.hearts && $('hearts').children[state.hearts]) { const h = $('hearts').children[state.hearts]; h.classList.remove('pop'); void h.getBoundingClientRect(); h.classList.add('pop'); }
   shownHearts = state.hearts;
 }
@@ -1512,6 +1567,8 @@ function beginLevel(i) {
   if (!view) makeView();
   state = SKETCH_RULES.start(current, values()); busy = false; shownHearts = -1;
   hud(); view.show(state, []);
+  clearTimeout(hintTimer); $('hint').classList.remove('on');
+  if (!Object.keys(prog).length && current < 2) say('Tap a zipper that has nothing on top of it.');   // first minutes: one short line, gone at the first tap
 }
 function closeAll() { modals.forEach(closeModal); }
 function confetti() {
@@ -1525,15 +1582,15 @@ function finish() {
     if (stars > starsOf(current)) { prog[current] = stars; store.set('prog', prog); }
     const last = current === N - 1;
     $('winTitle').textContent = last ? 'All levels done!' : 'Level complete!';
-    $('winStars').innerHTML = [1, 2, 3].map((k) => STAR(k <= stars)).join('');
+    $('winStars').innerHTML = [1, 2, 3].map((k) => STAR(k <= stars, 'win')).join('');
     [...$('winStars').children].forEach((s, i) => { s.style.animationDelay = i * 0.22 + 's'; });
     $('winPic').innerHTML = thumb(current);
     $('winSub').textContent = `${LEVELS[current].name} · ${stars} of 3 stars`;
-    $('winNext').textContent = last ? 'Levels' : 'Next level';
+    $('winNext').innerHTML = `<span>${last ? 'Levels' : 'Next level'}</span>`;
     $('winNext').dataset.last = last ? '1' : '';
     openModal('mWin'); confetti();
   } else {
-    $('loseHearts').innerHTML = Array.from({ length: state.maxHearts }, () => `<span style="width:40px;height:36px;display:block">${HEART(false)}</span>`).join('');
+    $('loseHearts').innerHTML = Array.from({ length: state.maxHearts }, () => HEART(false)).join('');
     $('loseSub').textContent = SKETCH_RULES.lostReason(state) + '. Free the top zippers first.';
     openModal('mLose');
   }
@@ -1553,11 +1610,11 @@ function paintReset() { const done = Object.keys(prog).length; $('resetSub').tex
     title.textContent = group; box.open = group === 'Rules'; box.append(title);
     for (const [name, entry] of entries) {
       const label = document.createElement('label'), input = document.createElement('input');
-      const say = () => { label.textContent = typeof entry.value === 'number' ? `${entry.label}: ${TUNING[name].value}` : entry.label; };
+      const sayVal = () => { label.textContent = typeof entry.value === 'number' ? `${entry.label}: ${TUNING[name].value}` : entry.label; };
       if (typeof entry.value === 'number') Object.assign(input, { type: 'range', min: Math.min(entry.min, entry.value), max: entry.max, step: entry.step, value: entry.value });
       else Object.assign(input, { type: 'color', value: entry.value });
-      input.oninput = () => { TUNING[name].value = input.type === 'range' ? Number(input.value) : input.value; say(); if (view) view.setTuning(values()); if (group === 'Rules' && state) beginLevel(current); };
-      say(); box.append(label, input);
+      input.oninput = () => { TUNING[name].value = input.type === 'range' ? Number(input.value) : input.value; sayVal(); if (view) view.setTuning(values()); if (group === 'Rules' && state) beginLevel(current); };
+      sayVal(); box.append(label, input);
     }
     $('panel').append(box);
   }
@@ -1595,7 +1652,6 @@ document.addEventListener('click', (e) => {
   const f = ACT[b.dataset.action]; if (f) f(b);
 });
 document.addEventListener('pointerdown', () => { if (view && settings.sound) view.unlockAudio(); }, { capture: true });
-// icons on the round buttons
 const ROUND = { 'open-settings': ICON.gear, 'back-home': ICON.back, pause: ICON.pause, restart: ICON.restart, replay: ICON.restart, 'home-win': ICON.home, 'close-settings': ICON.x };
 document.querySelectorAll('.btn.round').forEach((b) => { b.innerHTML = ROUND[b.dataset.action] || ''; });
 $('ver2').textContent = 'Zipper Twist v' + VERSION;
@@ -1606,13 +1662,92 @@ makeView();
 {
   let p = 0; const t0 = performance.now();
   const tick = () => {
-        p = Math.min(1, (performance.now() - t0) / 1500);
+    p = Math.min(1, (performance.now() - t0) / 1500);
     $('loadFill').style.width = (p * 100) + '%';
     if (p >= 1) { $('loadBar').hidden = true; $('tapStart').hidden = false; } else requestAnimationFrame(tick);
   };
   tick();
   $('loading').addEventListener('click', () => { if (p < 1) return; if (settings.sound) view.unlockAudio(); const m = location.hash.match(/level=(\d+)/); if (m) beginLevel(Number(m[1]) - 1); else go('home'); });
 }
+
+// QA hook: await ztAudit() checks the UI standard (docs chapter 10)
+// Kiểm tra tự động bộ chuẩn giao diện (docs/10-bo-chuan-ui.md). Chạy trong trang: await ztAudit() -> { fails, checks }
+// Dùng được ở mọi cỡ màn hình; mỗi lỗi ghi rõ màn, luật, giá trị đo được.
+async function ztAudit() {
+  const out = { fails: [], checks: 0 };
+  const app = document.getElementById('app').getBoundingClientRect();
+  const cx = app.left + app.width / 2;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
+  const inScreen = (root) => [...root.querySelectorAll('*')].filter(vis);
+  const rec = (screen, rule, ok, detail) => { out.checks++; if (!ok) out.fails.push(`${screen} | ${rule} | ${detail}`); };
+  const near = (a, b, t = 1.5) => Math.abs(a - b) <= t;
+  const R = (e) => e.getBoundingClientRect();
+
+  async function check(name, root, prep) {
+    if (prep) await prep(); await wait(650);
+    const els = inScreen(root);
+    // R1 vùng bấm tối thiểu 48
+    for (const e of els.filter((x) => x.matches('[data-action],.switch'))) { const r = R(e); rec(name, 'R1 vùng bấm >= 48', Math.min(r.width, r.height) >= 47.5, `${e.dataset.action || e.className} ${r.width.toFixed(0)}x${r.height.toFixed(0)}`); }
+    // R2 chữ >= 13
+    for (const e of els) { const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (own && !e.closest('#panel')) { const fs = parseFloat(getComputedStyle(e).fontSize); rec(name, 'R2 chữ >= 13', fs >= 12.9, `"${e.textContent.trim().slice(0, 24)}" ${fs}px`); } }
+    // R3 không tràn ngang khỏi khung
+    for (const e of els.filter((x) => !x.classList.contains('confetti') && !x.matches('.modal,.screen,#loading *') && !x.closest('#panel'))) { const r = R(e); if (e.closest('.card .thumb svg') ) continue; rec(name, 'R3 không tràn ngang', r.left >= app.left - 1.5 && r.right <= app.right + 1.5, `${(e.id || e.className || e.tagName).toString().slice(0, 24)} ${r.left.toFixed(0)}..${r.right.toFixed(0)}`); }
+    // R4 lề 16 cho điều khiển
+    for (const e of els.filter((x) => x.matches('.btn,.chip,.pane,.card,#prog,#stage,.switch'))) { const r = R(e); if (e.matches('.ribbon,.close,.card')) continue; rec(name, 'R4 lề >= 16', r.left >= app.left + 15.5 && r.right <= app.right - 15.5, `${(e.dataset.action || e.id || e.className).toString().slice(0, 24)} L${(r.left - app.left).toFixed(0)} R${(app.right - r.right).toFixed(0)}`); }
+    // R15 điều khiển không bị cắt theo chiều dọc (trừ danh sách cuộn)
+    for (const e of els.filter((x) => x.matches('.btn,.chip,.pane,#stage,#prog') && !x.closest('#grid') && !x.closest('#panel'))) { const r = R(e); rec(name, 'R15 không bị cắt dọc', r.top >= app.top - 1.5 && r.bottom <= app.bottom + 1.5, `${(e.dataset.action || e.id || e.className).toString().slice(0, 24)} T${(r.top - app.top).toFixed(0)} B${(app.bottom - r.bottom).toFixed(0)}`); }
+    // R16 nút tròn phải tròn (rộng = cao)
+    for (const b of els.filter((x) => x.matches('.btn.round'))) { const r = R(b); rec(name, 'R16 nút tròn rộng = cao', near(r.width, r.height, 1), `${b.dataset.action} ${r.width.toFixed(0)}x${r.height.toFixed(0)}`); }
+    // R9 biểu tượng nằm giữa nút tròn
+    for (const b of els.filter((x) => x.matches('.btn.round'))) { const s = b.querySelector('svg'); if (s) { const a = R(b), c = R(s); rec(name, 'R9 icon giữa mặt nút (cao hơn tâm 2px vì đế nút)', near(a.left + a.width / 2, c.left + c.width / 2) && near(a.top + a.height / 2 - 2, c.top + c.height / 2, 1.6), `${b.dataset.action} dx ${(c.left + c.width / 2 - a.left - a.width / 2).toFixed(1)} dy ${(c.top + c.height / 2 - a.top - a.height / 2).toFixed(1)}`); } }
+    // R7 nút xếp dọc cùng rộng, R8 khoảng cách chia hết cho 4
+    for (const col of els.filter((x) => x.matches('.col'))) {
+      const kids = [...col.children].filter(vis), w = kids.map((k) => R(k).width);
+      rec(name, 'R7 nút xếp dọc cùng rộng', Math.max(...w) - Math.min(...w) <= 1.5, w.map((x) => x.toFixed(0)).join(','));
+      for (let i = 1; i < kids.length; i++) { const gap = R(kids[i]).top - R(kids[i - 1]).bottom; rec(name, 'R8 khoảng cách chia hết 4', gap % 4 < 0.6 || gap % 4 > 3.4, `gap ${gap.toFixed(1)}`); }
+    }
+    // R12 hai vùng bấm không chồng nhau
+    const acts = els.filter((x) => x.matches('[data-action]:not(.close)') && !x.closest('.col') || x.matches('[data-action].btn.round'));
+    for (let i = 0; i < acts.length; i++) for (let j = i + 1; j < acts.length; j++) { const a = R(acts[i]), b = R(acts[j]); const ov = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2; if (!acts[i].contains(acts[j]) && !acts[j].contains(acts[i])) rec(name, 'R12 vùng bấm không chồng', !ov, `${acts[i].dataset.action} x ${acts[j].dataset.action}`); }
+    return els;
+  }
+  const primaryCentered = (name, sel) => { const e = document.querySelector(sel); if (e && vis(e)) { const r = R(e); rec(name, 'R6 nút chính ở giữa', near(r.left + r.width / 2, cx), `${sel} lệch ${(r.left + r.width / 2 - cx).toFixed(1)}`); } };
+
+  // ---- các màn ----
+  await check('loading', document.getElementById('loading'));
+  await check('home', document.getElementById('home'), async () => { go('home'); });
+  primaryCentered('home', '[data-action=play]'); primaryCentered('home', '[data-action=open-levels]');
+  { const logo = document.querySelector('#home .logo'); if (logo) rec('home', 'R5 logo giữa', near(R(logo).left + R(logo).width / 2, cx), 'logo'); const hero = document.getElementById('hero'); rec('home', 'R5 ảnh màn giữa', near(R(hero).left + R(hero).width / 2, cx, 2.5), 'hero'); }
+  await check('levels', document.getElementById('levels'), async () => { go('levels'); });
+  { const cards = [...document.querySelectorAll('#grid .card')]; const w = cards.map((c) => c.offsetWidth), h = cards.map((c) => c.offsetHeight); rec('levels', 'R13 thẻ cùng cỡ', Math.max(...w) - Math.min(...w) <= 1.5 && Math.max(...h) - Math.min(...h) <= 1.5, `${w[0].toFixed(0)}x${h[0].toFixed(0)}`); const xs = [...new Set(cards.map((c) => c.offsetLeft))]; rec('levels', 'R13 3 cột thẳng hàng', xs.length === 3, xs.join(',')); }
+  await check('game', document.getElementById('game'), async () => { beginLevel(1); });
+  { const top = document.querySelector('#game .topbar'), hud = document.getElementById('hud'), a = [...top.querySelectorAll('.btn')]; rec('game', 'R5 HUD giữa màn', near(R(hud).left + R(hud).width / 2, cx), `lệch ${(R(hud).left + R(hud).width / 2 - cx).toFixed(1)}`); const chip = document.getElementById('lvlChip'), hearts = document.getElementById('hearts'); rec('game', 'R5 chip và tim cùng trục', near(R(chip).left + R(chip).width / 2, R(hearts).left + R(hearts).width / 2), 'chip/tim'); rec('game', 'R5 hai nút trên cùng hàng', near(R(a[0]).top + R(a[0]).height / 2, R(a[1]).top + R(a[1]).height / 2) && near(R(a[0]).top + R(a[0]).height / 2, R(hud).top + R(hud).height / 2), 'pause/restart/hud'); rec('game', 'R5 hai nút trên đối xứng', near(R(a[0]).left - app.left, app.right - R(a[1]).right), `${(R(a[0]).left - app.left).toFixed(0)} vs ${(app.right - R(a[1]).right).toFixed(0)}`);
+    const st = document.getElementById('stage'), sr = R(st); rec('game', 'R11 bàn chơi giữa màn', near(sr.left + sr.width / 2, cx), 'stage'); rec('game', 'R11 tỉ lệ bàn chơi 3:4', near(sr.width / sr.height, 0.75, 0.02) || sr.height < sr.width / 0.75 + 1, (sr.width / sr.height).toFixed(3)); const cv = st.querySelector('canvas'); if (cv) { const cr = R(cv); rec('game', 'R11 canvas phủ bàn chơi', cr.width >= sr.width - 8 && cr.height >= sr.height - 8, `${cr.width.toFixed(0)}x${cr.height.toFixed(0)} / ${sr.width.toFixed(0)}x${sr.height.toFixed(0)}`); rec('game', 'R11 canvas sắc nét (>= 2x)', cv.width >= cr.width * Math.min(2, devicePixelRatio) - 2, `${cv.width} / ${cr.width.toFixed(0)} dpr ${devicePixelRatio}`); }
+    const foot = document.getElementById('leftChip'); rec('game', 'R5 chip cuối giữa', near(R(foot).left + R(foot).width / 2, cx), 'foot'); }
+  const modal = async (name, id, prep, primary) => {
+    const els = await check(name, document.getElementById(id), async () => { closeAll(); if (prep) await prep(); openModal(id); });
+    const pane = document.querySelector(`#${id} .pane`), r = R(pane), ap = app;
+    rec(name, 'R14 popup giữa dọc', near(r.top + r.height / 2, ap.top + ap.height / 2, 3) || r.height > ap.height - 64, `lệch ${(r.top + r.height / 2 - ap.top - ap.height / 2).toFixed(1)}`);
+    rec(name, 'R14 popup cách mép >= 16', r.left >= ap.left + 15.5 && r.right <= ap.right - 15.5 && r.top >= ap.top + 15.5 && r.bottom <= ap.bottom - 15.5, `${r.left.toFixed(0)},${r.top.toFixed(0)},${r.right.toFixed(0)},${r.bottom.toFixed(0)}`);
+    if (primary) primaryCentered(name, primary);
+    const rib = pane.querySelector('.ribbon'); if (rib) { const rr = R(rib); rec(name, 'R14 ribbon giữa popup', near(rr.left + rr.width / 2, r.left + r.width / 2), 'ribbon'); }
+    return els;
+  };
+  await modal('pause', 'mPause', null, `#mPause [data-action=resume]`);
+  await modal('win', 'mWin', async () => { state = SKETCH_RULES.start(1, values()); current = 1; finishWin(); }, '#mWin [data-action=next]');
+  await modal('lose', 'mLose', async () => { finishLose(); }, '#mLose [data-action=retry]');
+  await modal('settings', 'mSettings', null, null);
+  await modal('reset', 'mReset', null, '#mReset [data-action=keep-progress]');
+  closeAll();
+  // R10 độ dày dây chuẩn
+  rec('board', 'R10 tape 16, reach = tape + 1', TUNING.tape.value === 16 && TUNING.reach.value === TUNING.tape.value + 1, `tape ${TUNING.tape.value} reach ${TUNING.reach.value}`);
+  return out;
+}
+// các hàm phụ để kiểm tra không làm bẩn tiến độ thật
+function finishWin() { const keep = JSON.stringify(prog); state = { ...state, hearts: 2, status: 'won' }; const saved = store.set; store.set = () => {}; try { finish(); } finally { store.set = saved; prog = JSON.parse(keep); } }
+function finishLose() { state = { ...state, hearts: 0, status: 'lost' }; finish(); }
+
 </script>
 </body>
 </html>
