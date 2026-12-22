@@ -30,7 +30,7 @@
   /* icon 3D */
   --heart-w:40px; --heart-h:36px; --star-chip:28px; --star-card:22px; --star-win:64px; --star-win-mid:84px; --lock:44px;
   /* kích thước riêng của từng thành phần */
-  --app-w:480px; --app-h-max:900px; --logo-max:420px; --hero:264px; --pane-w:360px; --pic-win:144px;
+  --app-ratio:390/844; --app-h-max:900px; --app-h-min:780px; --frame-gap:var(--s5); --logo-max:420px; --hero:264px; --pane-w:360px; --pic-win:144px;
   --switch-w:92px; --knob:36px; --knob-travel:44px;
   /* bố cục dọc */
   --mat-ratio:3/4; --top-h:80px; --prog-h:22px; --foot-h:40px; --mat-margin:var(--gutter);
@@ -55,8 +55,13 @@
 html,body{margin:0;height:100%;background:var(--bgbar);color:var(--ink);font-family:var(--font);font-size:var(--t-body);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer;color:inherit}
 img{-webkit-user-drag:none;user-drag:none}
-#app{position:relative;width:min(100vw,var(--app-w));height:100dvh;margin:0 auto;overflow:hidden;background:#f8dfd0 url(art/home_bg.jpg) center/cover no-repeat}
-@media (min-width:600px) and (min-height:760px){#app{height:min(100dvh,var(--app-h-max));margin-top:max(0px,calc((100dvh - var(--app-h-max))/2));border-radius:var(--r-frame);box-shadow:0 20px 60px rgba(0,0,0,.45)}}
+#app{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#f8dfd0 url(art/home_bg.jpg) center/cover no-repeat}
+/* máy tính và máy tính bảng: khung hình điện thoại đúng tỉ lệ 390:844, cao 780 đến 900 px, đặt giữa; cửa sổ thấp hơn thì trang cuộn; điện thoại thật thì phủ kín màn hình */
+@media (min-width:600px){
+  html,body{overflow:auto}
+  body{display:flex;flex-direction:column;padding:var(--frame-gap) 0;min-height:100%}
+  #app{--fh:max(var(--app-h-min),min(calc(100dvh - 2*var(--frame-gap)),var(--app-h-max)));flex:none;margin:auto;height:var(--fh);width:calc(var(--fh)*390/844);border-radius:var(--r-frame);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity var(--m-base) ease,visibility 0s var(--m-base);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .screen.on{visibility:visible;opacity:1;pointer-events:auto;transition:opacity var(--m-base) ease}
 
@@ -1472,7 +1477,7 @@ const SKETCH_VIEW = {
 
 // ---------- the shell: screens around the game ----------
 const $ = (id) => document.getElementById(id);
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const store = {
   get(k, d) { try { const v = localStorage.getItem('zt2.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('zt2.' + k, JSON.stringify(v)); } catch (e) { /* the game still works, it just forgets */ } },
@@ -1688,6 +1693,7 @@ makeView();
 // Dùng được ở mọi cỡ màn hình; mỗi lỗi ghi rõ màn, luật, giá trị đo được.
 async function ztAudit() {
   const out = { fails: [], checks: 0 };
+  const freeze = document.createElement('style'); freeze.textContent = '*,*::before,*::after{animation:none!important}'; document.head.append(freeze);   // measure the resting layout, not a frame of a pop animation
   const app = document.getElementById('app').getBoundingClientRect();
   const cx = app.left + app.width / 2;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1755,8 +1761,11 @@ async function ztAudit() {
   closeAll();
   // R17 khóa kéo đủ lớn để nhận ra đầu có khóa
   rec('board', 'R17 khóa kéo >= 150% cỡ gốc', (TUNING.pull ? TUNING.pull.value : 100) >= 150, `pull ${TUNING.pull ? TUNING.pull.value : 'none'}`);
+  // R18 khung game: điện thoại phủ kín, máy tính là khung 390:844
+  { const vw = innerWidth, vh = innerHeight; if (vw >= 600) rec('app', 'R18 khung tỉ lệ 390:844 trên máy tính', near(app.width / app.height, 390 / 844, 0.006), `${app.width.toFixed(0)}x${app.height.toFixed(0)} = ${(app.width / app.height).toFixed(3)}`); else rec('app', 'R18 phủ kín màn hình điện thoại', near(app.width, vw, 1) && near(app.height, vh, 1), `${app.width.toFixed(0)}x${app.height.toFixed(0)} / ${vw}x${vh}`); }
   // R10 độ dày dây chuẩn
   rec('board', 'R10 tape 16, reach = tape + 1', TUNING.tape.value === 16 && TUNING.reach.value === TUNING.tape.value + 1, `tape ${TUNING.tape.value} reach ${TUNING.reach.value}`);
+  freeze.remove();
   return out;
 }
 // các hàm phụ để kiểm tra không làm bẩn tiến độ thật
